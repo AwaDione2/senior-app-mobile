@@ -28,3 +28,16 @@ final activitiesProvider = FutureProvider<List<GroupActivity>>((ref) async {
 
 /// POST /activities/:id/join
 Future<void> joinActivity(String id) => ApiClient().post('/activities/$id/join', {});
+
+/// The activities joined this session, shared between Accueil and
+/// Activités so "Rejoindre" turns into "Voir la discussion" on both —
+/// the API doesn't persist participants yet (see the TODO in
+/// GroupActivitiesController.join), so this is the client-side stand-in.
+class JoinedActivities extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => {};
+
+  void add(String id) => state = {...state, id};
+}
+
+final joinedActivitiesProvider = NotifierProvider<JoinedActivities, Set<String>>(JoinedActivities.new);

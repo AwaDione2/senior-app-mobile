@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
+import '../activities/activities_provider.dart';
 import '../auth/auth_provider.dart';
 
 class ContentStep {
@@ -48,19 +49,6 @@ class ContentItem {
       );
 }
 
-class NextActivity {
-  NextActivity({required this.title, required this.when, this.coach});
-  final String title;
-  final String when;
-  final String? coach;
-
-  factory NextActivity.fromJson(Map<String, dynamic> json) => NextActivity(
-        title: json['title'] as String,
-        when: json['when'] as String,
-        coach: json['coach'] as String?,
-      );
-}
-
 /// GET /users/me — just the full name, for the greeting ("Bonjour, X").
 /// The rest of the app only ever shows [username], never this.
 final currentUserNameProvider = FutureProvider<String?>((ref) async {
@@ -80,7 +68,7 @@ final homeContentProvider = FutureProvider<List<ContentItem>>((ref) async {
 });
 
 /// GET /activities/next — feeds the "Votre prochaine activité" card.
-final nextActivityProvider = FutureProvider<NextActivity>((ref) async {
+final nextActivityProvider = FutureProvider<GroupActivity>((ref) async {
   final res = await ApiClient().get('/activities/next');
-  return NextActivity.fromJson(res);
+  return GroupActivity.fromJson(res);
 });

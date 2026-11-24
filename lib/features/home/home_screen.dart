@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/theme.dart';
 import '../../core/widgets/app_bottom_nav.dart';
+import '../activities/activities_provider.dart';
 import 'home_provider.dart';
 
 /// Maquette : Ecran3-Accueil.dc.html ("3 · Accueil personnalisé"), restylée
@@ -152,12 +153,43 @@ class _ContentRow extends StatelessWidget {
   }
 }
 
-class _NextActivityCard extends StatelessWidget {
+class _NextActivityCard extends ConsumerStatefulWidget {
   const _NextActivityCard({required this.activity});
-  final NextActivity activity;
+  final GroupActivity activity;
+
+  @override
+  ConsumerState<_NextActivityCard> createState() => _NextActivityCardState();
+}
+
+class _NextActivityCardState extends ConsumerState<_NextActivityCard> {
+  bool _joining = false;
+
+  void _openThread() {
+    context.push('/activities/${widget.activity.id}/thread', extra: widget.activity);
+  }
+
+  Future<void> _join() async {
+    setState(() => _joining = true);
+    try {
+      await joinActivity(widget.activity.id);
+      if (mounted) {
+        ref.read(joinedActivitiesProvider.notifier).add(widget.activity.id);
+        _openThread();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(AppTheme.errorSnackBar('Échec de l\'inscription : $e'));
+      }
+    } finally {
+      if (mounted) setState(() => _joining = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final activity = widget.activity;
+    final joined = ref.watch(joinedActivitiesProvider).contains(activity.id);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -201,10 +233,18 @@ class _NextActivityCard extends StatelessWidget {
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () => context.go('/activities'),
-              child: const Text('Rejoindre la session'),
-            ),
+            child: joined
+                ? OutlinedButton(onPressed: _openThread, child: const Text('Voir la discussion'))
+                : ElevatedButton(
+                    onPressed: _joining ? null : _join,
+                    child: _joining
+                        ? const SizedBox(
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          )
+                        : const Text('Rejoindre la session'),
+                  ),
           ),
         ],
       ),

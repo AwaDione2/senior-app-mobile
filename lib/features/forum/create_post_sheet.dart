@@ -8,7 +8,15 @@ import 'forum_provider.dart';
 const _formats = ['Texte', 'Photo', 'Audio'];
 const _tags = ['Commerce', 'Mariage', 'Bien-être', 'Santé', 'Baptême', 'Autre'];
 
-Future<void> showCreatePostSheet(BuildContext context, WidgetRef ref) {
+/// Pass [activityId] + [activityTag] when sharing from one activity's own
+/// discussion thread rather than the general Forum — the sheet then skips
+/// the "Sujet" picker and tags the post with the activity's own tag.
+Future<void> showCreatePostSheet(
+  BuildContext context,
+  WidgetRef ref, {
+  String? activityId,
+  String? activityTag,
+}) {
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -16,12 +24,14 @@ Future<void> showCreatePostSheet(BuildContext context, WidgetRef ref) {
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
     ),
-    builder: (_) => const _CreatePostSheet(),
+    builder: (_) => _CreatePostSheet(activityId: activityId, activityTag: activityTag),
   );
 }
 
 class _CreatePostSheet extends ConsumerStatefulWidget {
-  const _CreatePostSheet();
+  const _CreatePostSheet({this.activityId, this.activityTag});
+  final String? activityId;
+  final String? activityTag;
 
   @override
   ConsumerState<_CreatePostSheet> createState() => _CreatePostSheetState();
@@ -32,6 +42,8 @@ class _CreatePostSheetState extends ConsumerState<_CreatePostSheet> {
   String _format = _formats.first;
   String? _tag;
   bool _submitting = false;
+
+  bool get _fromActivity => widget.activityId != null;
 
   @override
   void dispose() {
@@ -44,8 +56,9 @@ class _CreatePostSheetState extends ConsumerState<_CreatePostSheet> {
     try {
       await ref.read(forumControllerProvider).createPost(
             title: _titleController.text.trim(),
-            tag: _tag!,
+            tag: _fromActivity ? widget.activityTag ?? 'Activité' : _tag!,
             format: _format,
+            activityId: widget.activityId,
           );
       if (mounted) {
         Navigator.of(context).pop();
@@ -65,7 +78,8 @@ class _CreatePostSheetState extends ConsumerState<_CreatePostSheet> {
     }
   }
 
-  bool get _canSubmit => _titleController.text.trim().isNotEmpty && _tag != null && !_submitting;
+  bool get _canSubmit =>
+      _titleController.text.trim().isNotEmpty && (_fromActivity || _tag != null) && !_submitting;
 
   @override
   Widget build(BuildContext context) {
@@ -100,14 +114,16 @@ class _CreatePostSheetState extends ConsumerState<_CreatePostSheet> {
             decoration: const InputDecoration(labelText: 'De quoi voulez-vous parler ?'),
             maxLines: 2,
           ),
-          const SizedBox(height: 16),
-          Text('Sujet', style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 8),
-          ChipSelector(
-            options: _tags,
-            selected: _tag,
-            onSelected: (v) => setState(() => _tag = v),
-          ),
+          if (!_fromActivity) ...[
+            const SizedBox(height: 16),
+            Text('Sujet', style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: 8),
+            ChipSelector(
+              options: _tags,
+              selected: _tag,
+              onSelected: (v) => setState(() => _tag = v),
+            ),
+          ],
           const SizedBox(height: 24),
           ElevatedButton(
             onPressed: _canSubmit ? _submit : null,

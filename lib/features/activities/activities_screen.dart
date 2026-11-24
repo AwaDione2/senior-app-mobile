@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme.dart';
 import '../../core/widgets/app_bottom_nav.dart';
@@ -78,23 +79,25 @@ class _GroupedList extends StatelessWidget {
   }
 }
 
-class _ActivityCard extends StatefulWidget {
+class _ActivityCard extends ConsumerStatefulWidget {
   const _ActivityCard({required this.activity});
   final GroupActivity activity;
 
   @override
-  State<_ActivityCard> createState() => _ActivityCardState();
+  ConsumerState<_ActivityCard> createState() => _ActivityCardState();
 }
 
-class _ActivityCardState extends State<_ActivityCard> {
+class _ActivityCardState extends ConsumerState<_ActivityCard> {
   bool _joining = false;
-  bool _joined = false;
 
   Future<void> _join() async {
     setState(() => _joining = true);
     try {
       await joinActivity(widget.activity.id);
-      if (mounted) setState(() => _joined = true);
+      if (mounted) {
+        ref.read(joinedActivitiesProvider.notifier).add(widget.activity.id);
+        _openThread();
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -105,9 +108,14 @@ class _ActivityCardState extends State<_ActivityCard> {
     }
   }
 
+  void _openThread() {
+    context.push('/activities/${widget.activity.id}/thread', extra: widget.activity);
+  }
+
   @override
   Widget build(BuildContext context) {
     final a = widget.activity;
+    final joined = ref.watch(joinedActivitiesProvider).contains(a.id);
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(16),
@@ -142,8 +150,8 @@ class _ActivityCardState extends State<_ActivityCard> {
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
-            child: _joined
-                ? OutlinedButton(onPressed: null, child: const Text('Inscrit·e'))
+            child: joined
+                ? OutlinedButton(onPressed: _openThread, child: const Text('Voir la discussion'))
                 : ElevatedButton(
                     onPressed: _joining ? null : _join,
                     style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(44)),

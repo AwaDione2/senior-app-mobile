@@ -45,20 +45,39 @@ final forumPostsProvider = FutureProvider<List<ForumPost>>((ref) async {
   return res.map((e) => ForumPost.fromJson(e as Map<String, dynamic>)).toList();
 });
 
+/// GET /posts?activityId= — one activity's own discussion thread, the
+/// moderated alternative to a live group chat (see the owner's "comme des
+/// groupes WhatsApp" idea: same review pipeline as the general Forum,
+/// just scoped to a single activity instead of asynchronous and global).
+final activityPostsProvider =
+    FutureProvider.family<List<ForumPost>, String>((ref, activityId) async {
+  final token = ref.watch(authTokenProvider);
+  final res = await ApiClient(token: token).getList('/posts?activityId=$activityId');
+  return res.map((e) => ForumPost.fromJson(e as Map<String, dynamic>)).toList();
+});
+
 class ForumController {
   ForumController(this.ref);
   final Ref ref;
 
   /// POST /posts — always lands as `pending`, never visible to others
-  /// until a coach reviews it.
+  /// until a coach reviews it. Pass [activityId] when sharing from an
+  /// activity's own thread rather than the general Forum.
   Future<void> createPost({
     required String title,
     required String tag,
     required String format,
+    String? activityId,
   }) async {
     final token = ref.read(authTokenProvider);
-    await ApiClient(token: token).post('/posts', {'title': title, 'tag': tag, 'format': format});
+    await ApiClient(token: token).post('/posts', {
+      'title': title,
+      'tag': tag,
+      'format': format,
+      'activityId': ?activityId,
+    });
     ref.invalidate(forumPostsProvider);
+    if (activityId != null) ref.invalidate(activityPostsProvider(activityId));
   }
 
   /// POST /posts/:id/report

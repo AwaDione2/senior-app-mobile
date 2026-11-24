@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 
+import '../features/activities/activities_provider.dart';
 import '../features/activities/activities_screen.dart';
+import '../features/activities/activity_thread_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/register_screen.dart';
 import '../features/content/content_detail_screen.dart';
@@ -26,6 +28,10 @@ final appRouter = GoRouter(
       builder: (_, state) => ContentDetailScreen(id: state.pathParameters['id']!),
     ),
     GoRoute(path: '/activities', builder: (_, _) => const ActivitiesScreen()),
+    GoRoute(
+      path: '/activities/:id/thread',
+      builder: (_, state) => ActivityThreadScreen(activity: state.extra as GroupActivity),
+    ),
     GoRoute(path: '/forum', builder: (_, _) => const ForumScreen()),
     GoRoute(path: '/profile', builder: (_, _) => const ProfileViewScreen()),
   ],
