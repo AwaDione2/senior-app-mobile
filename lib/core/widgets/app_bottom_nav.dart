@@ -29,34 +29,40 @@ class AppBottomNav extends StatelessWidget {
     return DecoratedBox(
       decoration: const BoxDecoration(
         color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.borderStrong)),
+        border: Border(top: BorderSide(color: AppColors.border)),
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+          padding: const EdgeInsets.fromLTRB(8, 10, 8, 10),
           child: Row(
             children: [
               _NavItem(
-                icon: Icons.home_outlined,
+                iconOutlined: Icons.home_outlined,
+                iconFilled: Icons.home,
                 label: 'Accueil',
                 isOn: current == AppTab.home,
                 onTap: () => _go(context, AppTab.home),
               ),
               _NavItem(
-                icon: Icons.groups_outlined,
-                label: 'Groupes',
-                isOn: current == AppTab.groups,
-                onTap: () => _go(context, AppTab.groups),
-              ),
-              _NavItem(
-                icon: Icons.calendar_today_outlined,
+                iconOutlined: Icons.calendar_today_outlined,
+                iconFilled: Icons.calendar_today,
                 label: 'Activités',
                 isOn: current == AppTab.activities,
                 onTap: () => _go(context, AppTab.activities),
               ),
               _NavItem(
-                icon: Icons.person_outline,
+                // Same bubble-with-tail glyph WhatsApp uses for its own
+                // "Discussions" tab — matches the approved canvas exactly.
+                iconOutlined: Icons.chat_bubble_outline,
+                iconFilled: Icons.chat_bubble,
+                label: 'Forum',
+                isOn: current == AppTab.groups,
+                onTap: () => _go(context, AppTab.groups),
+              ),
+              _NavItem(
+                iconOutlined: Icons.person_outline,
+                iconFilled: Icons.person,
                 label: 'Profil',
                 isOn: current == AppTab.profile,
                 onTap: () => _go(context, AppTab.profile),
@@ -71,30 +77,48 @@ class AppBottomNav extends StatelessWidget {
 
 class _NavItem extends StatelessWidget {
   const _NavItem({
-    required this.icon,
+    required this.iconOutlined,
+    required this.iconFilled,
     required this.label,
     required this.isOn,
     required this.onTap,
   });
 
-  final IconData icon;
+  final IconData iconOutlined;
+  final IconData iconFilled;
   final String label;
   final bool isOn;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final color = isOn ? AppColors.primary : AppColors.mutedText;
+    final color = isOn ? AppColors.ink : AppColors.mutedText;
     return Expanded(
       child: InkWell(
         onTap: onTap,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 22, color: color),
-            const SizedBox(height: 4),
-            Text(label, style: TextStyle(fontSize: 11, color: color)),
-          ],
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 4),
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          decoration: BoxDecoration(
+            color: isOn ? AppColors.surfaceMuted : Colors.transparent,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(isOn ? iconFilled : iconOutlined, size: 22, color: color),
+              const SizedBox(height: 3),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: isOn ? FontWeight.w700 : FontWeight.w400,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

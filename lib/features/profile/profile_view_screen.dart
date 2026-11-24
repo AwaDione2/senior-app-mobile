@@ -143,16 +143,15 @@ class _InfoCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.borderStrong),
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         children: [
           for (var i = 0; i < rows.length; i++) ...[
             if (i > 0) const Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
-              child: Divider(height: 1, color: AppColors.borderStrong),
+              child: Divider(height: 1, color: AppColors.border),
             ),
             Row(
               children: [
@@ -183,7 +182,7 @@ class _ReadOnlyChips extends StatelessWidget {
           avatar: icon != null ? Icon(icon, size: 17, color: AppColors.primary) : null,
           label: Text(o),
           backgroundColor: AppColors.surface,
-          labelStyle: const TextStyle(color: Color(0xFF3A443E), fontWeight: FontWeight.w500),
+          labelStyle: const TextStyle(color: AppColors.ink, fontWeight: FontWeight.w500),
           side: const BorderSide(color: AppColors.border),
           shape: const StadiumBorder(),
         );

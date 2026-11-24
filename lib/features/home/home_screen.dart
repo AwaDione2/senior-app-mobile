@@ -6,7 +6,8 @@ import '../../core/theme.dart';
 import '../../core/widgets/app_bottom_nav.dart';
 import 'home_provider.dart';
 
-/// Maquette : Ecran3-Accueil.dc.html ("3 · Accueil personnalisé").
+/// Maquette : Ecran3-Accueil.dc.html ("3 · Accueil personnalisé"), restylée
+/// sur la Direction C (style WhatsApp) validée sur le canvas de design.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -23,33 +24,40 @@ class HomeScreen extends ConsumerWidget {
           children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(24, 28, 24, 16),
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
                 children: [
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const CircleAvatar(
-                        radius: 22,
-                        backgroundColor: AppColors.primary,
-                        child: Icon(Icons.person, color: Colors.white),
-                      ),
-                      const SizedBox(width: 12),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text('Bonjour', style: Theme.of(context).textTheme.bodySmall),
+                          const SizedBox(height: 2),
                           Text(userName ?? 'Bon retour parmi nous',
-                              style: Theme.of(context).textTheme.titleMedium),
+                              style: Theme.of(context).textTheme.headlineSmall),
                         ],
+                      ),
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: const BoxDecoration(
+                          color: AppColors.surfaceMuted,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.person_outline, color: AppColors.mutedText, size: 20),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 24),
-                  Text('Recommandé pour vous',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyMedium
-                          ?.copyWith(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 10),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 18, bottom: 2),
+                    child: Text('Recommandé pour vous',
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodySmall
+                            ?.copyWith(fontWeight: FontWeight.w600)),
+                  ),
                   content.when(
                     loading: () => const Padding(
                       padding: EdgeInsets.symmetric(vertical: 16),
@@ -59,17 +67,18 @@ class HomeScreen extends ConsumerWidget {
                     data: (items) => Column(
                       children: items
                           .take(2)
-                          .map((item) => _ContentCard(item: item))
+                          .map((item) => _ContentRow(item: item))
                           .toList(),
                     ),
                   ),
-                  const SizedBox(height: 22),
-                  Text('Votre prochaine activité',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyMedium
-                          ?.copyWith(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 10),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 22, bottom: 10),
+                    child: Text('Votre prochaine activité',
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodySmall
+                            ?.copyWith(fontWeight: FontWeight.w600)),
+                  ),
                   nextActivity.when(
                     loading: () => const Padding(
                       padding: EdgeInsets.symmetric(vertical: 16),
@@ -89,38 +98,70 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-class _ContentCard extends StatelessWidget {
-  const _ContentCard({required this.item});
+class _FormatStyle {
+  const _FormatStyle(this.bg, this.iconColor, this.icon);
+  final Color bg;
+  final Color iconColor;
+  final IconData icon;
+}
+
+_FormatStyle _styleFor(String format) {
+  switch (format) {
+    case 'Audio':
+      return const _FormatStyle(AppColors.circleAudioBg, AppColors.circleAudioIcon, Icons.graphic_eq);
+    case 'Programme':
+      return const _FormatStyle(
+          AppColors.circleProgrammeBg, AppColors.circleProgrammeIcon, Icons.checklist);
+    default:
+      return const _FormatStyle(
+          AppColors.circleArticleBg, AppColors.circleArticleIcon, Icons.description_outlined);
+  }
+}
+
+class _ContentRow extends StatelessWidget {
+  const _ContentRow({required this.item});
   final ContentItem item;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.borderStrong),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(item.title,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodyMedium
-                        ?.copyWith(fontWeight: FontWeight.w600)),
-                const SizedBox(height: 4),
-                Text('${item.format} · ${item.length}',
-                    style: Theme.of(context).textTheme.bodySmall),
-              ],
+    final style = _styleFor(item.format);
+    return InkWell(
+      onTap: () => context.push('/content/${item.id}'),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: AppColors.border)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(color: style.bg, shape: BoxShape.circle),
+              child: Icon(style.icon, color: style.iconColor, size: 21),
             ),
-          ),
-        ],
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(item.title,
+                      style: Theme.of(context)
+                          .textTheme
+                          .bodyMedium
+                          ?.copyWith(fontWeight: FontWeight.w700, fontSize: 16)),
+                  const SizedBox(height: 2),
+                  Text(item.format, style: Theme.of(context).textTheme.bodySmall),
+                ],
+              ),
+            ),
+            Text(item.length,
+                style: Theme.of(context)
+                    .textTheme
+                    .bodySmall
+                    ?.copyWith(color: AppColors.mutedText, fontSize: 12.5)),
+          ],
+        ),
       ),
     );
   }
@@ -135,27 +176,48 @@ class _NextActivityCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.borderStrong),
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(activity.title,
-              style:
-                  Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 4),
-          Text(
-            activity.coach != null ? '${activity.when} · ${activity.coach}' : activity.when,
-            style: Theme.of(context).textTheme.bodySmall,
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: const BoxDecoration(
+                  color: AppColors.circleProgrammeBg,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.groups_outlined, color: AppColors.circleProgrammeIcon, size: 19),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(activity.title,
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
+                            ?.copyWith(fontWeight: FontWeight.w700, fontSize: 16.5)),
+                    const SizedBox(height: 2),
+                    Text(
+                      activity.coach != null ? '${activity.when} · ${activity.coach}' : activity.when,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               onPressed: () => context.go('/activities'),
-              style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(44)),
               child: const Text('Rejoindre la session'),
             ),
           ),

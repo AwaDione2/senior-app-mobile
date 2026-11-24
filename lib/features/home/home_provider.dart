@@ -3,16 +3,48 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api_client.dart';
 import '../auth/auth_provider.dart';
 
+class ContentStep {
+  ContentStep({required this.title, required this.description});
+  final String title;
+  final String description;
+
+  factory ContentStep.fromJson(Map<String, dynamic> json) => ContentStep(
+        title: json['title'] as String,
+        description: json['description'] as String,
+      );
+}
+
 class ContentItem {
-  ContentItem({required this.title, required this.format, required this.length});
+  ContentItem({
+    required this.id,
+    required this.title,
+    required this.format,
+    required this.length,
+    this.tags = const [],
+    this.body,
+    this.audioUrl,
+    this.steps,
+  });
+  final String id;
   final String title;
   final String format;
   final String length;
+  final List<String> tags;
+  final String? body;
+  final String? audioUrl;
+  final List<ContentStep>? steps;
 
   factory ContentItem.fromJson(Map<String, dynamic> json) => ContentItem(
+        id: json['id'] as String,
         title: json['title'] as String,
         format: json['format'] as String,
         length: json['length'] as String,
+        tags: (json['tags'] as List<dynamic>? ?? []).map((t) => t as String).toList(),
+        body: json['body'] as String?,
+        audioUrl: json['audioUrl'] as String?,
+        steps: (json['steps'] as List<dynamic>?)
+            ?.map((s) => ContentStep.fromJson(s as Map<String, dynamic>))
+            .toList(),
       );
 }
 

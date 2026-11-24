@@ -112,16 +112,17 @@ class _ActivityCardState extends State<_ActivityCard> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.borderStrong),
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(a.title,
-              style:
-                  Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(fontWeight: FontWeight.w700, fontSize: 16.5)),
           const SizedBox(height: 4),
           Text(
             a.coach != null ? '${a.when} · ${a.coach}' : a.when,
@@ -131,7 +132,7 @@ class _ActivityCardState extends State<_ActivityCard> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
             decoration: BoxDecoration(
-              color: const Color(0xFFE6EEEC),
+              color: AppColors.tagBg,
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(a.tag,

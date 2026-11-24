@@ -29,7 +29,7 @@ class MultiChipSelector extends StatelessWidget {
       children: options.map((option) {
         final isOn = selected.contains(option);
         final icon = iconFor?.call(option);
-        final color = isOn ? Colors.white : const Color(0xFF3A443E);
+        final color = isOn ? Colors.white : AppColors.ink;
         return FilterChip(
           avatar: icon != null ? Icon(icon, size: 17, color: color) : null,
           label: Text(option),

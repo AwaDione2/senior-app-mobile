@@ -30,7 +30,7 @@ class ChipSelector extends StatelessWidget {
           backgroundColor: AppColors.surface,
           selectedColor: AppColors.primary,
           labelStyle: TextStyle(
-            color: isOn ? Colors.white : const Color(0xFF3A443E),
+            color: isOn ? Colors.white : AppColors.ink,
             fontWeight: FontWeight.w500,
           ),
           side: BorderSide(color: isOn ? AppColors.primary : AppColors.border),

@@ -74,9 +74,8 @@ class _PostCard extends ConsumerWidget {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.borderStrong),
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,7 +85,7 @@ class _PostCard extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE6EEEC),
+                  color: AppColors.tagBg,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: Text(post.tag,
@@ -99,8 +98,10 @@ class _PostCard extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           Text(post.title,
-              style:
-                  Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(fontWeight: FontWeight.w700, fontSize: 16)),
           const SizedBox(height: 6),
           if (post.isPending) ...[
             Container(
