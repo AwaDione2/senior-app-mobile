@@ -18,6 +18,8 @@ class AppColors {
   static const accent = Color(0xFFC76B3C);
   static const pendingBg = Color(0xFFFBEBD2);
   static const pendingText = Color(0xFF8A5A12);
+  static const errorBg = Color(0xFFF6D9D3);
+  static const errorText = Color(0xFF8A2E1D);
 }
 
 class AppTheme {
@@ -83,6 +85,23 @@ class AppTheme {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
       ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: AppColors.ink,
+        contentTextStyle: sans.bodyMedium?.copyWith(color: Colors.white),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+    );
+  }
+
+  /// A SnackBar for error feedback — the warm red/clay pairing used
+  /// everywhere else an error shows (see AppColors.errorBg/errorText),
+  /// instead of the theme's neutral default (dark ink, for confirmations
+  /// like "Publication signalée").
+  static SnackBar errorSnackBar(String message) {
+    return SnackBar(
+      backgroundColor: AppColors.errorBg,
+      content: Text(message, style: const TextStyle(color: AppColors.errorText)),
     );
   }
 }

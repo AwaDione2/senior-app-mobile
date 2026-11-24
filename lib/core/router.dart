@@ -1,7 +1,13 @@
 import 'package:go_router/go_router.dart';
 
+import '../features/activities/activities_screen.dart';
 import '../features/auth/login_screen.dart';
-import 'placeholder_screen.dart';
+import '../features/auth/register_screen.dart';
+import '../features/forum/forum_screen.dart';
+import '../features/home/home_screen.dart';
+import '../features/onboarding/interests_screen.dart';
+import '../features/onboarding/profile_screen.dart';
+import '../features/profile/profile_view_screen.dart';
 
 /// Routes mirror the "Application mobile (Flutter)" table in the
 /// technical proposal doc, in the same order — add the real screen
@@ -10,26 +16,12 @@ final appRouter = GoRouter(
   initialLocation: '/login',
   routes: [
     GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
-    GoRoute(
-      path: '/register',
-      builder: (_, _) => const PlaceholderScreen(title: 'Inscription'),
-    ),
-    GoRoute(
-      path: '/onboarding/profile',
-      builder: (_, _) => const PlaceholderScreen(title: 'Profil — vous'),
-    ),
-    GoRoute(
-      path: '/onboarding/interests',
-      builder: (_, _) => const PlaceholderScreen(title: "Centres d'intérêt"),
-    ),
-    GoRoute(path: '/home', builder: (_, _) => const PlaceholderScreen(title: 'Accueil')),
-    GoRoute(
-      path: '/activities',
-      builder: (_, _) => const PlaceholderScreen(title: 'Activités de groupe'),
-    ),
-    GoRoute(
-      path: '/forum',
-      builder: (_, _) => const PlaceholderScreen(title: "Forum d'échange"),
-    ),
+    GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
+    GoRoute(path: '/onboarding/profile', builder: (_, _) => const ProfileScreen()),
+    GoRoute(path: '/onboarding/interests', builder: (_, _) => const InterestsScreen()),
+    GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+    GoRoute(path: '/activities', builder: (_, _) => const ActivitiesScreen()),
+    GoRoute(path: '/forum', builder: (_, _) => const ForumScreen()),
+    GoRoute(path: '/profile', builder: (_, _) => const ProfileViewScreen()),
   ],
 );
