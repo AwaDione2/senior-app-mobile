@@ -26,28 +26,13 @@ class HomeScreen extends ConsumerWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
                 children: [
-                  Row(
+                  Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Bonjour', style: Theme.of(context).textTheme.bodySmall),
-                          const SizedBox(height: 2),
-                          Text(userName ?? 'Bon retour parmi nous',
-                              style: Theme.of(context).textTheme.headlineSmall),
-                        ],
-                      ),
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: const BoxDecoration(
-                          color: AppColors.surfaceMuted,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.person_outline, color: AppColors.mutedText, size: 20),
-                      ),
+                      Text('Bonjour', style: Theme.of(context).textTheme.bodySmall),
+                      const SizedBox(height: 2),
+                      Text(userName ?? 'Bon retour parmi nous',
+                          style: Theme.of(context).textTheme.headlineSmall),
                     ],
                   ),
                   Padding(
