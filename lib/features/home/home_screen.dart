@@ -66,7 +66,7 @@ class HomeScreen extends ConsumerWidget {
                     error: (e, _) => Text('Contenu indisponible : $e'),
                     data: (items) => Column(
                       children: items
-                          .take(2)
+                          .take(4)
                           .map((item) => _ContentRow(item: item))
                           .toList(),
                     ),
