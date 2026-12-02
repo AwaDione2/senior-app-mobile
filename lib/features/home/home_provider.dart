@@ -5,13 +5,28 @@ import '../activities/activities_provider.dart';
 import '../auth/auth_provider.dart';
 
 class ContentStep {
-  ContentStep({required this.title, required this.description});
+  ContentStep({
+    required this.title,
+    required this.description,
+    this.author,
+    this.freeAvailable = false,
+    this.freeUrl,
+  });
   final String title;
   final String description;
+  /// "Club lecture" steps only — the book this week proposes.
+  final String? author;
+  /// Whether [freeUrl] points to a legally free (public-domain) full text.
+  final bool freeAvailable;
+  /// Relative path served by the API (e.g. "/books/candide.pdf") — see [apiUrl].
+  final String? freeUrl;
 
   factory ContentStep.fromJson(Map<String, dynamic> json) => ContentStep(
         title: json['title'] as String,
         description: json['description'] as String,
+        author: json['author'] as String?,
+        freeAvailable: json['freeAvailable'] as bool? ?? false,
+        freeUrl: json['freeUrl'] as String?,
       );
 }
 

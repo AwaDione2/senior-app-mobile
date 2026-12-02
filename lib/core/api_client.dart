@@ -10,6 +10,11 @@ const _baseUrl = String.fromEnvironment(
   defaultValue: 'https://senior-app-api-production.up.railway.app',
 );
 
+/// Exposed for content that references files the API serves statically
+/// (e.g. a `ContentStep.freeUrl` like "/books/candide.pdf") and needs the
+/// full URL to fetch them directly, outside of [ApiClient]'s JSON calls.
+String apiUrl(String path) => '$_baseUrl$path';
+
 class ApiException implements Exception {
   ApiException(this.statusCode, this.message);
   final int statusCode;

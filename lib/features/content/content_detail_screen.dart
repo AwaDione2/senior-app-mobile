@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/api_client.dart' show apiUrl;
 import '../../core/theme.dart';
 import '../home/home_provider.dart';
 import 'content_detail_provider.dart';
@@ -133,8 +134,27 @@ class _ProgrammeBody extends StatelessWidget {
                         .textTheme
                         .bodyMedium
                         ?.copyWith(fontWeight: FontWeight.w700)),
+                if (steps[i].author != null) ...[
+                  const SizedBox(height: 2),
+                  Text(steps[i].author!, style: Theme.of(context).textTheme.bodySmall),
+                ],
                 const SizedBox(height: 6),
                 Text(steps[i].description, style: Theme.of(context).textTheme.bodySmall),
+                if (steps[i].freeAvailable && steps[i].freeUrl != null) ...[
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: () => context.push('/pdf', extra: {
+                      'url': apiUrl(steps[i].freeUrl!),
+                      'title': steps[i].title,
+                    }),
+                    icon: const Icon(Icons.menu_book, size: 18),
+                    label: const Text('Lire gratuitement'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.primary),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

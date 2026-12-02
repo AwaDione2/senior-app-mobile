@@ -6,6 +6,7 @@ import '../features/activities/activity_thread_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/register_screen.dart';
 import '../features/content/content_detail_screen.dart';
+import '../features/content/pdf_viewer_screen.dart';
 import '../features/forum/forum_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/onboarding/interests_screen.dart';
@@ -26,6 +27,13 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/content/:id',
       builder: (_, state) => ContentDetailScreen(id: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/pdf',
+      builder: (_, state) {
+        final args = state.extra! as Map<String, String>;
+        return PdfViewerScreen(url: args['url']!, title: args['title']!);
+      },
     ),
     GoRoute(path: '/activities', builder: (_, _) => const ActivitiesScreen()),
     GoRoute(
