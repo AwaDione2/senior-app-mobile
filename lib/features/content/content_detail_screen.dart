@@ -220,8 +220,10 @@ class _AudioBodyState extends State<_AudioBody> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.url == null || widget.url!.isEmpty) {
-      return Text('Cet audio n\'est pas encore disponible.',
+    final hasAudio = widget.url != null && widget.url!.isNotEmpty;
+    final hasVideo = widget.videoUrl != null && widget.videoUrl!.isNotEmpty;
+    if (!hasAudio && !hasVideo) {
+      return Text('Ce contenu n\'est pas encore disponible.',
           style: Theme.of(context).textTheme.bodySmall);
     }
     final total = _duration.inMilliseconds == 0 ? 1 : _duration.inMilliseconds;
@@ -233,45 +235,46 @@ class _AudioBodyState extends State<_AudioBody> {
       ),
       child: Column(
         children: [
-          Row(
-            children: [
-              IconButton.filled(
-                onPressed: _toggle,
-                icon: Icon(_playing ? Icons.pause : Icons.play_arrow),
-                style: IconButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
-                  minimumSize: const Size(52, 52),
+          if (hasAudio)
+            Row(
+              children: [
+                IconButton.filled(
+                  onPressed: _toggle,
+                  icon: Icon(_playing ? Icons.pause : Icons.play_arrow),
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(52, 52),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Slider(
-                      value: _position.inMilliseconds.clamp(0, total).toDouble(),
-                      max: total.toDouble(),
-                      activeColor: AppColors.primary,
-                      onChanged: (v) => _player.seek(Duration(milliseconds: v.toInt())),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(_fmt(_position), style: Theme.of(context).textTheme.bodySmall),
-                          Text(_fmt(_duration), style: Theme.of(context).textTheme.bodySmall),
-                        ],
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Slider(
+                        value: _position.inMilliseconds.clamp(0, total).toDouble(),
+                        max: total.toDouble(),
+                        activeColor: AppColors.primary,
+                        onChanged: (v) => _player.seek(Duration(milliseconds: v.toInt())),
                       ),
-                    ),
-                  ],
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(_fmt(_position), style: Theme.of(context).textTheme.bodySmall),
+                            Text(_fmt(_duration), style: Theme.of(context).textTheme.bodySmall),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-          if (widget.videoUrl != null && widget.videoUrl!.isNotEmpty) ...[
-            const SizedBox(height: 14),
+              ],
+            ),
+          if (hasVideo) ...[
+            if (hasAudio) const SizedBox(height: 14),
             OutlinedButton.icon(
               onPressed: () => context.push('/video', extra: {
                 'url': widget.videoUrl!,
