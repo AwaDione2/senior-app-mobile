@@ -148,7 +148,7 @@ class _ProgrammeBody extends StatelessWidget {
                       'title': steps[i].title,
                     }),
                     icon: const Icon(Icons.menu_book, size: 18),
-                    label: const Text('Lire gratuitement'),
+                    label: const Text('Lire le livre'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primary,
                       side: const BorderSide(color: AppColors.primary),
