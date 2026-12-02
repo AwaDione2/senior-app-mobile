@@ -1,11 +1,14 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
-/// Dev default — the NestJS API from `api/`, run locally with `npm run start:dev`.
-/// Swap for the real deployed URL (see "Déploiement" in the technical
-/// proposal doc) once api/ is on Render/Railway. Android emulators can't
-/// reach `localhost` for the host machine — use `10.0.2.2` there instead.
-const _baseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'http://localhost:3000');
+/// Defaults to the Railway-deployed NestJS API (api/). Override with
+/// `--dart-define=API_BASE_URL=...` to point at a local instance instead —
+/// e.g. `http://10.0.2.2:3000` on an Android emulator (it can't reach
+/// `localhost` for the host machine).
+const _baseUrl = String.fromEnvironment(
+  'API_BASE_URL',
+  defaultValue: 'https://senior-app-api-production.up.railway.app',
+);
 
 class ApiException implements Exception {
   ApiException(this.statusCode, this.message);
