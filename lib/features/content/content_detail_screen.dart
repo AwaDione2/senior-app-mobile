@@ -2,7 +2,6 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api_client.dart' show apiUrl;
 import '../../core/theme.dart';
@@ -79,7 +78,11 @@ class _ContentBody extends StatelessWidget {
           const SizedBox(height: 24),
           switch (content.format) {
             'Article' => _ArticleBody(text: content.body),
-            'Audio' => _AudioBody(url: content.audioUrl, videoUrl: content.videoUrl),
+            'Audio' => _AudioBody(
+                url: content.audioUrl,
+                videoUrl: content.videoUrl,
+                title: content.title,
+              ),
             'Programme' => _ProgrammeBody(steps: content.steps ?? const []),
             _ => const SizedBox.shrink(),
           },
@@ -165,9 +168,10 @@ class _ProgrammeBody extends StatelessWidget {
 }
 
 class _AudioBody extends StatefulWidget {
-  const _AudioBody({required this.url, this.videoUrl});
+  const _AudioBody({required this.url, this.videoUrl, required this.title});
   final String? url;
   final String? videoUrl;
+  final String title;
 
   @override
   State<_AudioBody> createState() => _AudioBodyState();
@@ -269,10 +273,10 @@ class _AudioBodyState extends State<_AudioBody> {
           if (widget.videoUrl != null && widget.videoUrl!.isNotEmpty) ...[
             const SizedBox(height: 14),
             OutlinedButton.icon(
-              onPressed: () => launchUrl(
-                Uri.parse(widget.videoUrl!),
-                mode: LaunchMode.externalApplication,
-              ),
+              onPressed: () => context.push('/video', extra: {
+                'url': widget.videoUrl!,
+                'title': widget.title,
+              }),
               icon: const Icon(Icons.play_circle_outline, size: 18),
               label: const Text('Voir la vidéo'),
               style: OutlinedButton.styleFrom(

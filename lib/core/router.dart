@@ -7,6 +7,7 @@ import '../features/auth/login_screen.dart';
 import '../features/auth/register_screen.dart';
 import '../features/content/content_detail_screen.dart';
 import '../features/content/pdf_viewer_screen.dart';
+import '../features/content/video_viewer_screen.dart';
 import '../features/forum/forum_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/onboarding/interests_screen.dart';
@@ -33,6 +34,13 @@ final appRouter = GoRouter(
       builder: (_, state) {
         final args = state.extra! as Map<String, String>;
         return PdfViewerScreen(url: args['url']!, title: args['title']!);
+      },
+    ),
+    GoRoute(
+      path: '/video',
+      builder: (_, state) {
+        final args = state.extra! as Map<String, String>;
+        return VideoViewerScreen(url: args['url']!, title: args['title']!);
       },
     ),
     GoRoute(path: '/activities', builder: (_, _) => const ActivitiesScreen()),
