@@ -2,6 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api_client.dart' show apiUrl;
 import '../../core/theme.dart';
@@ -78,7 +79,7 @@ class _ContentBody extends StatelessWidget {
           const SizedBox(height: 24),
           switch (content.format) {
             'Article' => _ArticleBody(text: content.body),
-            'Audio' => _AudioBody(url: content.audioUrl),
+            'Audio' => _AudioBody(url: content.audioUrl, videoUrl: content.videoUrl),
             'Programme' => _ProgrammeBody(steps: content.steps ?? const []),
             _ => const SizedBox.shrink(),
           },
@@ -164,8 +165,9 @@ class _ProgrammeBody extends StatelessWidget {
 }
 
 class _AudioBody extends StatefulWidget {
-  const _AudioBody({required this.url});
+  const _AudioBody({required this.url, this.videoUrl});
   final String? url;
+  final String? videoUrl;
 
   @override
   State<_AudioBody> createState() => _AudioBodyState();
@@ -264,6 +266,22 @@ class _AudioBodyState extends State<_AudioBody> {
               ),
             ],
           ),
+          if (widget.videoUrl != null && widget.videoUrl!.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            OutlinedButton.icon(
+              onPressed: () => launchUrl(
+                Uri.parse(widget.videoUrl!),
+                mode: LaunchMode.externalApplication,
+              ),
+              icon: const Icon(Icons.play_circle_outline, size: 18),
+              label: const Text('Voir la vidéo'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                side: const BorderSide(color: AppColors.primary),
+                minimumSize: const Size(double.infinity, 44),
+              ),
+            ),
+          ],
         ],
       ),
     );

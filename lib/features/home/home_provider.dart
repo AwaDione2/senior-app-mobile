@@ -39,6 +39,7 @@ class ContentItem {
     this.tags = const [],
     this.body,
     this.audioUrl,
+    this.videoUrl,
     this.steps,
   });
   final String id;
@@ -48,6 +49,8 @@ class ContentItem {
   final List<String> tags;
   final String? body;
   final String? audioUrl;
+  /// An external demo video (e.g. YouTube) — linked, not hosted.
+  final String? videoUrl;
   final List<ContentStep>? steps;
 
   factory ContentItem.fromJson(Map<String, dynamic> json) => ContentItem(
@@ -58,6 +61,7 @@ class ContentItem {
         tags: (json['tags'] as List<dynamic>? ?? []).map((t) => t as String).toList(),
         body: json['body'] as String?,
         audioUrl: json['audioUrl'] as String?,
+        videoUrl: json['videoUrl'] as String?,
         steps: (json['steps'] as List<dynamic>?)
             ?.map((s) => ContentStep.fromJson(s as Map<String, dynamic>))
             .toList(),
