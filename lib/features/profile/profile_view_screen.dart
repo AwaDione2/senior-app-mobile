@@ -112,6 +112,16 @@ class _ProfileBody extends StatelessWidget {
         ],
         const SizedBox(height: 28),
         OutlinedButton.icon(
+          onPressed: () => context.push('/reminders'),
+          icon: const Icon(Icons.notifications_outlined, size: 18),
+          label: const Text('Mes rappels santé'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.primary,
+            side: const BorderSide(color: AppColors.primary),
+          ),
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
           onPressed: onLogout,
           icon: const Icon(Icons.logout, size: 18),
           label: const Text('Se déconnecter'),

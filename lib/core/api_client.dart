@@ -93,6 +93,11 @@ class ApiClient {
     return _decode(res);
   }
 
+  Future<Map<String, dynamic>> delete(String path) async {
+    final res = await http.delete(Uri.parse('$_baseUrl$path'), headers: _headers);
+    return _decode(res);
+  }
+
   Map<String, dynamic> _decode(http.Response res) {
     final decoded = res.body.isEmpty ? <String, dynamic>{} : jsonDecode(res.body);
     if (res.statusCode >= 400) {

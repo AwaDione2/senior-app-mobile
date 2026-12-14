@@ -13,6 +13,7 @@ import '../features/home/home_screen.dart';
 import '../features/onboarding/interests_screen.dart';
 import '../features/onboarding/profile_screen.dart';
 import '../features/profile/profile_view_screen.dart';
+import '../features/reminders/reminders_screen.dart';
 
 /// Routes mirror the "Application mobile (Flutter)" table in the
 /// technical proposal doc, in the same order — add the real screen
@@ -50,5 +51,6 @@ final appRouter = GoRouter(
     ),
     GoRoute(path: '/forum', builder: (_, _) => const ForumScreen()),
     GoRoute(path: '/profile', builder: (_, _) => const ProfileViewScreen()),
+    GoRoute(path: '/reminders', builder: (_, _) => const RemindersScreen()),
   ],
 );
