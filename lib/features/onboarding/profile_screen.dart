@@ -8,7 +8,7 @@ import 'profile_provider.dart';
 
 const _countries = ['Sénégal', "Côte d'Ivoire", 'France', 'Autre'];
 const _regions = ['Dakar', 'Thiès', 'Saint-Louis', 'Ziguinchor', 'Autre'];
-const _ageRanges = ['60–70', '70–80', '80 ans et +'];
+const _ageRanges = ['60–69', '70–79', '80–89', '90 ans et +'];
 const _educationLevels = ['Primaire', 'Secondaire', 'Supérieur', 'Autre'];
 const _professions = [
   'Éducation',
