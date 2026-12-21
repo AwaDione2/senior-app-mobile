@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/category_images.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/app_bottom_nav.dart';
 import '../activities/activities_provider.dart';
@@ -111,6 +112,7 @@ class _ContentRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = _styleFor(item.format);
+    final imageUrl = item.tags.isEmpty ? null : categoryImageUrl(item.tags.first);
     return InkWell(
       onTap: () => context.push('/content/${item.id}'),
       child: Container(
@@ -120,11 +122,27 @@ class _ContentRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(color: style.bg, shape: BoxShape.circle),
-              child: Icon(style.icon, color: style.iconColor, size: 21),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: imageUrl == null
+                  ? Container(
+                      width: 60,
+                      height: 60,
+                      decoration: BoxDecoration(color: style.bg, shape: BoxShape.circle),
+                      child: Icon(style.icon, color: style.iconColor, size: 24),
+                    )
+                  : Image.network(
+                      imageUrl,
+                      width: 60,
+                      height: 60,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Container(
+                        width: 60,
+                        height: 60,
+                        decoration: BoxDecoration(color: style.bg, shape: BoxShape.circle),
+                        child: Icon(style.icon, color: style.iconColor, size: 24),
+                      ),
+                    ),
             ),
             const SizedBox(width: 13),
             Expanded(
