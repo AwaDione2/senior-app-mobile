@@ -18,9 +18,16 @@ const Map<String, String> _categoryImagePaths = {
   'Art & peinture': '/images/categories/art-peinture.jpg',
 };
 
+/// Bump this when a file under public/images/categories/ is swapped for a
+/// different photo (same filename) — otherwise Flutter's in-memory image
+/// cache keeps showing the old one until the app is fully restarted, since
+/// it never re-checks a URL it has already fetched (caught live, 2026-12:
+/// a Railway deploy with new photos didn't change what was on screen).
+const _version = 2;
+
 /// Null for a tag with no photo yet — callers fall back to the old
 /// icon-circle treatment rather than showing a broken image.
 String? categoryImageUrl(String tag) {
   final path = _categoryImagePaths[tag];
-  return path == null ? null : apiUrl(path);
+  return path == null ? null : '${apiUrl(path)}?v=$_version';
 }
