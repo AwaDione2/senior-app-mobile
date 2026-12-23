@@ -2,14 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../theme.dart';
 
-enum AppTab { home, groups, activities, profile }
+enum AppTab { home, groups, activities, help }
 
-/// The 4-tab bar on Accueil / Activités / Forum / Profil. "Groupes"
-/// maps to /forum (the community/peer-exchange screen).
+/// The 4-tab bar on Accueil / Activités / Discuter / Aide. "Groups" maps
+/// to /forum (the community/peer-exchange screen, labeled "Discuter").
+/// Profil is no longer a tab — it's reached from the icon on Accueil's
+/// header — so [current] is nullable: pass null to highlight nothing
+/// (external UX review, 2026-12: free up a tab for "Aide", keep the bar
+/// 4-wide but ready to grow to 5 once Espace Famille ships).
 class AppBottomNav extends StatelessWidget {
-  const AppBottomNav({super.key, required this.current});
+  const AppBottomNav({super.key, this.current});
 
-  final AppTab current;
+  final AppTab? current;
 
   void _go(BuildContext context, AppTab tab) {
     switch (tab) {
@@ -19,8 +23,8 @@ class AppBottomNav extends StatelessWidget {
         context.go('/activities');
       case AppTab.groups:
         context.go('/forum');
-      case AppTab.profile:
-        context.go('/profile');
+      case AppTab.help:
+        context.go('/aide');
     }
   }
 
@@ -56,16 +60,16 @@ class AppBottomNav extends StatelessWidget {
                 // "Discussions" tab — matches the approved canvas exactly.
                 iconOutlined: Icons.chat_bubble_outline,
                 iconFilled: Icons.chat_bubble,
-                label: 'Forum',
+                label: 'Discuter',
                 isOn: current == AppTab.groups,
                 onTap: () => _go(context, AppTab.groups),
               ),
               _NavItem(
-                iconOutlined: Icons.person_outline,
-                iconFilled: Icons.person,
-                label: 'Profil',
-                isOn: current == AppTab.profile,
-                onTap: () => _go(context, AppTab.profile),
+                iconOutlined: Icons.help_outline,
+                iconFilled: Icons.help,
+                label: 'Aide',
+                isOn: current == AppTab.help,
+                onTap: () => _go(context, AppTab.help),
               ),
             ],
           ),

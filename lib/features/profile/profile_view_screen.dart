@@ -10,8 +10,10 @@ import '../onboarding/interests_provider.dart';
 import '../onboarding/profile_provider.dart';
 import 'profile_view_provider.dart';
 
-/// Reached from the bottom nav's "Profil" tab — not one of the 7 mockup
-/// screens, built on request once the onboarding data existed to show.
+/// Reached from the icon on Accueil's header, not a bottom-nav tab —
+/// that tab became "Aide" (external UX review, 2026-12). Not one of the
+/// 7 mockup screens either way; built on request once onboarding data
+/// existed to show.
 class ProfileViewScreen extends ConsumerWidget {
   const ProfileViewScreen({super.key});
 
@@ -42,7 +44,7 @@ class ProfileViewScreen extends ConsumerWidget {
                 data: (p) => _ProfileBody(profile: p, onLogout: () => _logout(context, ref)),
               ),
             ),
-            const AppBottomNav(current: AppTab.profile),
+            const AppBottomNav(),
           ],
         ),
       ),

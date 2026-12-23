@@ -9,6 +9,7 @@ import '../features/content/content_detail_screen.dart';
 import '../features/content/pdf_viewer_screen.dart';
 import '../features/content/video_viewer_screen.dart';
 import '../features/forum/forum_screen.dart';
+import '../features/help/help_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/onboarding/interests_screen.dart';
 import '../features/onboarding/profile_screen.dart';
@@ -51,6 +52,7 @@ final appRouter = GoRouter(
     ),
     GoRoute(path: '/forum', builder: (_, _) => const ForumScreen()),
     GoRoute(path: '/profile', builder: (_, _) => const ProfileViewScreen()),
+    GoRoute(path: '/aide', builder: (_, _) => const HelpScreen()),
     GoRoute(path: '/reminders', builder: (_, _) => const RemindersScreen()),
   ],
 );

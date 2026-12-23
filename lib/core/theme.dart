@@ -15,11 +15,21 @@ class AppColors {
   /// pure white (e.g. the "next activity" card) without a border.
   static const surfaceMuted = Color(0xFFF7F8F6);
   static const ink = Color(0xFF111B21);
-  static const mutedText = Color(0xFF667781);
+  /// Darkened from the original #667781 — that shade cleared 4.5:1 against
+  /// white only barely, and read as too pale at the small sizes used for
+  /// format/length labels (flagged in the external UX review, 2026-12).
+  static const mutedText = Color(0xFF55636D);
   static const border = Color(0xFFECECEC);
   static const borderStrong = Color(0xFFE2E2E2);
-  static const primary = Color(0xFF00A884);
-  static const accent = Color(0xFF00A884);
+  /// Darkened from the original #00A884 (brand teal, kept below for tags/
+  /// icons) — white-on-#00A884 measured ~3:1 contrast, below the 4.5:1 a
+  /// senior-facing CTA needs. This is the one action color used for every
+  /// button/link in the app (external UX review, 2026-12).
+  static const primary = Color(0xFF006E55);
+  static const accent = Color(0xFF006E55);
+  /// The original brand teal — still used for tag backgrounds, chip icons
+  /// and tinted circles, where it sits next to dark text, not on it.
+  static const brandTeal = Color(0xFF00A884);
   /// Light green tag/pill background used behind a category label
   /// (content tags, post tags, activity tags) — same tint as the Audio
   /// content-format circle, echoing WhatsApp's own "Toutes" filter chip.
@@ -66,8 +76,12 @@ class AppTheme {
           letterSpacing: -0.4,
           color: AppColors.ink,
         ),
-        bodyMedium: sans.bodyMedium?.copyWith(color: AppColors.ink),
-        bodySmall: sans.bodySmall?.copyWith(color: AppColors.mutedText),
+        // Bumped from the Material3 defaults (14/12) — small pale text was
+        // flagged as hard to read for this audience (external UX review,
+        // 2026-12). Still short of the reviewer's "18px everywhere" target;
+        // a full pass over every label is a separate, larger task.
+        bodyMedium: sans.bodyMedium?.copyWith(color: AppColors.ink, fontSize: 16),
+        bodySmall: sans.bodySmall?.copyWith(color: AppColors.mutedText, fontSize: 14),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,

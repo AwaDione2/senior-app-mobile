@@ -28,38 +28,34 @@ class HomeScreen extends ConsumerWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
                 children: [
-                  Column(
+                  Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Bonjour', style: Theme.of(context).textTheme.bodySmall),
-                      const SizedBox(height: 2),
-                      Text(userName ?? 'Bon retour parmi nous',
-                          style: Theme.of(context).textTheme.headlineSmall),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Bonjour', style: Theme.of(context).textTheme.bodySmall),
+                            const SizedBox(height: 2),
+                            Text(userName ?? 'Bon retour parmi nous',
+                                style: Theme.of(context).textTheme.headlineSmall),
+                          ],
+                        ),
+                      ),
+                      // Profil n'est plus un onglet du bas (remplacé par
+                      // Aide) — on y accède d'ici (revue UX externe, 2026-12).
+                      IconButton(
+                        onPressed: () => context.push('/profile'),
+                        icon: const Icon(Icons.account_circle_outlined, size: 30),
+                        color: AppColors.mutedText,
+                        tooltip: 'Mon profil',
+                      ),
                     ],
                   ),
+                  // Ordre conseillé : bonjour → prochaine activité → quelques
+                  // contenus → (Aide, toujours accessible depuis la barre).
                   Padding(
-                    padding: const EdgeInsets.only(top: 18, bottom: 2),
-                    child: Text('Recommandé pour vous',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodySmall
-                            ?.copyWith(fontWeight: FontWeight.w600)),
-                  ),
-                  content.when(
-                    loading: () => const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 16),
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
-                    error: (e, _) => Text('Contenu indisponible : $e'),
-                    data: (items) => Column(
-                      children: items
-                          .take(4)
-                          .map((item) => _ContentRow(item: item))
-                          .toList(),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 22, bottom: 10),
+                    padding: const EdgeInsets.only(top: 10, bottom: 10),
                     child: Text('Votre prochaine activité',
                         style: Theme.of(context)
                             .textTheme
@@ -73,6 +69,27 @@ class HomeScreen extends ConsumerWidget {
                     ),
                     error: (e, _) => Text('Activités indisponibles : $e'),
                     data: (activity) => _NextActivityCard(activity: activity),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 22, bottom: 2),
+                    child: Text('Quelques contenus à découvrir',
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodySmall
+                            ?.copyWith(fontWeight: FontWeight.w600)),
+                  ),
+                  content.when(
+                    loading: () => const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 16),
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
+                    error: (e, _) => Text('Contenu indisponible : $e'),
+                    data: (items) => Column(
+                      children: items
+                          .take(3)
+                          .map((item) => _ContentRow(item: item))
+                          .toList(),
+                    ),
                   ),
                 ],
               ),
@@ -112,6 +129,7 @@ class _ContentRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = _styleFor(item.format);
+    final isAudio = item.format == 'Audio';
     final imageUrl = item.tags.isEmpty ? null : categoryImageUrl(item.tags.first);
     return InkWell(
       onTap: () => context.push('/content/${item.id}'),
@@ -155,18 +173,45 @@ class _ContentRow extends StatelessWidget {
                           .bodyMedium
                           ?.copyWith(fontWeight: FontWeight.w700, fontSize: 16)),
                   const SizedBox(height: 2),
-                  Text(item.format, style: Theme.of(context).textTheme.bodySmall),
+                  // L'étiquette « Audio » cédait la place à un bouton ▶,
+                  // plus parlant au premier coup d'œil (revue UX externe,
+                  // 2026-12) ; les autres formats gardent leur étiquette.
+                  if (!isAudio) Text(item.format, style: Theme.of(context).textTheme.bodySmall),
                 ],
               ),
             ),
-            Text(item.length,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
-                    ?.copyWith(color: AppColors.mutedText, fontSize: 12.5)),
+            const SizedBox(width: 10),
+            if (isAudio) ...[
+              Text(item.length, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 13)),
+              const SizedBox(width: 8),
+              Container(
+                width: 34,
+                height: 34,
+                decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+                child: const Icon(Icons.play_arrow, color: Colors.white, size: 20),
+              ),
+            ] else
+              Text(item.length,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 13)),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({required this.label});
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(color: AppColors.tagBg, borderRadius: BorderRadius.circular(20)),
+      child: Text(label,
+          style: const TextStyle(
+              fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.brandTeal)),
     );
   }
 }
@@ -218,6 +263,7 @@ class _NextActivityCardState extends ConsumerState<_NextActivityCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 width: 44,
@@ -246,6 +292,12 @@ class _NextActivityCardState extends ConsumerState<_NextActivityCard> {
                   ],
                 ),
               ),
+              // Toujours "À venir" par construction : /activities/next ne
+              // renvoie que la prochaine séance. "En cours"/"terminée"
+              // demanderait une heure de début/fin structurée côté API,
+              // que `when` (texte libre) ne fournit pas encore (revue UX
+              // externe, 2026-12 — point resté ouvert, pas implémenté).
+              const _StatusPill(label: 'À venir'),
             ],
           ),
           const SizedBox(height: 12),
