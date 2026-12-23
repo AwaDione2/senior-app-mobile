@@ -132,7 +132,6 @@ class _ContentRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = _styleFor(item.format);
-    final isAudio = item.format == 'Audio';
     final imageUrl = item.tags.isEmpty ? null : categoryImageUrl(item.tags.first);
     return InkWell(
       onTap: () => context.push('/content/${item.id}'),
@@ -176,29 +175,15 @@ class _ContentRow extends StatelessWidget {
                           .bodyMedium
                           ?.copyWith(fontWeight: FontWeight.w700, fontSize: 16)),
                   const SizedBox(height: 2),
-                  // L'étiquette « Audio » cédait la place à un bouton ▶,
-                  // plus parlant au premier coup d'œil (revue UX externe,
-                  // 2026-12) ; les autres formats gardent leur étiquette,
-                  // agrandie au seuil de lisibilité demandé (18px).
-                  if (!isAudio)
-                    Text(item.format,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 18)),
+                  // Étiquette de format pour tous les formats, y compris
+                  // Audio — le bouton ▶ créait une incohérence visuelle
+                  // entre les lignes (retiré sur retour direct, 2026-12).
+                  Text(item.format, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 18)),
                 ],
               ),
             ),
             const SizedBox(width: 10),
-            if (isAudio) ...[
-              Text(item.length, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 18)),
-              const SizedBox(width: 8),
-              Container(
-                width: 34,
-                height: 34,
-                decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                child: const Icon(Icons.play_arrow, color: Colors.white, size: 20),
-              ),
-            ] else
-              Text(item.length,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 18)),
+            Text(item.length, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 18)),
           ],
         ),
       ),
