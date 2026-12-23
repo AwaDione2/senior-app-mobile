@@ -26,7 +26,10 @@ class HomeScreen extends ConsumerWidget {
           children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+                // 24px both sides — a right margin that was missing left
+                // trailing text ("4 semaines", "12 min") looking clipped
+                // against the screen edge (external UX review, 2026-12).
+                padding: const EdgeInsets.fromLTRB(24, 18, 24, 16),
                 children: [
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -175,14 +178,17 @@ class _ContentRow extends StatelessWidget {
                   const SizedBox(height: 2),
                   // L'étiquette « Audio » cédait la place à un bouton ▶,
                   // plus parlant au premier coup d'œil (revue UX externe,
-                  // 2026-12) ; les autres formats gardent leur étiquette.
-                  if (!isAudio) Text(item.format, style: Theme.of(context).textTheme.bodySmall),
+                  // 2026-12) ; les autres formats gardent leur étiquette,
+                  // agrandie au seuil de lisibilité demandé (18px).
+                  if (!isAudio)
+                    Text(item.format,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 18)),
                 ],
               ),
             ),
             const SizedBox(width: 10),
             if (isAudio) ...[
-              Text(item.length, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 13)),
+              Text(item.length, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 18)),
               const SizedBox(width: 8),
               Container(
                 width: 34,
@@ -192,7 +198,7 @@ class _ContentRow extends StatelessWidget {
               ),
             ] else
               Text(item.length,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 13)),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 18)),
           ],
         ),
       ),
@@ -200,18 +206,44 @@ class _ContentRow extends StatelessWidget {
   }
 }
 
+/// Label text for the activity's pill, from its real `startAt` when the
+/// API provides one, falling back to a static "À venir" otherwise (the
+/// honest default before every activity had a structured start time —
+/// external UX review, 2026-12, caught the old always-"À venir" badge
+/// showing a session already an hour in the past).
+String _statusLabel(GroupActivity activity) {
+  final start = activity.startAt;
+  switch (activity.status) {
+    case null:
+      return 'À venir';
+    case ActivityStatus.upcoming:
+      final minutes = start!.difference(DateTime.now()).inMinutes;
+      return minutes <= 60 ? 'Dans $minutes min' : 'À venir';
+    case ActivityStatus.ongoing:
+      return 'En cours';
+    case ActivityStatus.past:
+      return 'Terminée';
+  }
+}
+
 class _StatusPill extends StatelessWidget {
-  const _StatusPill({required this.label});
-  final String label;
+  const _StatusPill({required this.activity});
+  final GroupActivity activity;
 
   @override
   Widget build(BuildContext context) {
+    final isOngoing = activity.status == ActivityStatus.ongoing;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(color: AppColors.tagBg, borderRadius: BorderRadius.circular(20)),
-      child: Text(label,
-          style: const TextStyle(
-              fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.brandTeal)),
+      decoration: BoxDecoration(
+        color: isOngoing ? AppColors.primary : AppColors.tagBg,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(_statusLabel(activity),
+          style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              color: isOngoing ? Colors.white : AppColors.brandTeal)),
     );
   }
 }
@@ -265,14 +297,18 @@ class _NextActivityCardState extends ConsumerState<_NextActivityCard> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Neutre plutôt que violet : ce cercle est décoratif, pas un
+              // indicateur de format — le violet à côté du bouton vert
+              // lisait comme une deuxième couleur d'action (revue UX
+              // externe, 2026-12 : "une seule couleur d'action").
               Container(
                 width: 44,
                 height: 44,
                 decoration: const BoxDecoration(
-                  color: AppColors.circleProgrammeBg,
+                  color: AppColors.borderStrong,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.groups_outlined, color: AppColors.circleProgrammeIcon, size: 19),
+                child: const Icon(Icons.groups_outlined, color: AppColors.mutedText, size: 19),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -292,12 +328,7 @@ class _NextActivityCardState extends ConsumerState<_NextActivityCard> {
                   ],
                 ),
               ),
-              // Toujours "À venir" par construction : /activities/next ne
-              // renvoie que la prochaine séance. "En cours"/"terminée"
-              // demanderait une heure de début/fin structurée côté API,
-              // que `when` (texte libre) ne fournit pas encore (revue UX
-              // externe, 2026-12 — point resté ouvert, pas implémenté).
-              const _StatusPill(label: 'À venir'),
+              _StatusPill(activity: activity),
             ],
           ),
           const SizedBox(height: 12),
@@ -313,7 +344,9 @@ class _NextActivityCardState extends ConsumerState<_NextActivityCard> {
                             width: 18,
                             child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                           )
-                        : const Text('Rejoindre la session'),
+                        : Text(activity.status == ActivityStatus.past
+                            ? 'Revoir la session'
+                            : 'Rejoindre la session'),
                   ),
           ),
         ],

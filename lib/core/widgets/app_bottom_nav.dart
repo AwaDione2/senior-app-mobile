@@ -60,7 +60,10 @@ class AppBottomNav extends StatelessWidget {
                 // "Discussions" tab — matches the approved canvas exactly.
                 iconOutlined: Icons.chat_bubble_outline,
                 iconFilled: Icons.chat_bubble,
-                label: 'Discuter',
+                // "Forum" parlait peu aux seniors ; "Grand-Place" reprend
+                // le nom déjà utilisé pour cet espace d'échange dans la
+                // stratégie produit (revue UX externe, 2026-12).
+                label: 'Grand-Place',
                 isOn: current == AppTab.groups,
                 onTap: () => _go(context, AppTab.groups),
               ),
@@ -96,7 +99,12 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isOn ? AppColors.ink : AppColors.mutedText;
+    // The active tab used to turn solid black (AppColors.ink) — a third
+    // color (after the green CTA and the violet activity icon) fighting
+    // for attention on screen. One action color now: the active state
+    // reuses the same green as every button/link (external UX review,
+    // 2026-12).
+    final color = isOn ? AppColors.primary : AppColors.mutedText;
     return Expanded(
       child: InkWell(
         onTap: onTap,
@@ -113,12 +121,18 @@ class _NavItem extends StatelessWidget {
             children: [
               Icon(isOn ? iconFilled : iconOutlined, size: 22, color: color),
               const SizedBox(height: 3),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: isOn ? FontWeight.w700 : FontWeight.w400,
-                  color: color,
+              // Scales down instead of wrapping/clipping on a 4-wide bar —
+              // the reviewer's 18px legibility target as the ideal size,
+              // shrunk only as far as "Activités" actually needs.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: isOn ? FontWeight.w700 : FontWeight.w400,
+                    color: color,
+                  ),
                 ),
               ),
             ],
