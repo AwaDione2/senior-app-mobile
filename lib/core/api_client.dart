@@ -71,6 +71,23 @@ class ApiClient {
     return _decode(res);
   }
 
+  /// Same as [get], for an endpoint whose body can legitimately be the
+  /// JSON literal `null` (e.g. GET /content/daily-digest/today before
+  /// anyone has recorded today's) instead of always an object.
+  Future<Map<String, dynamic>?> getOrNull(String path) async {
+    final res = await http.get(Uri.parse('$_baseUrl$path'), headers: _headers);
+    if (res.statusCode >= 400) {
+      final decoded = res.body.isEmpty ? null : jsonDecode(res.body);
+      final message = decoded is Map && decoded['message'] != null
+          ? decoded['message'].toString()
+          : 'Request failed';
+      throw ApiException(res.statusCode, message);
+    }
+    if (res.body.isEmpty) return null;
+    final decoded = jsonDecode(res.body);
+    return decoded == null ? null : decoded as Map<String, dynamic>;
+  }
+
   /// Same as [get], for endpoints that return a bare JSON array
   /// (e.g. GET /content, GET /activities) instead of an object.
   Future<List<dynamic>> getList(String path) async {

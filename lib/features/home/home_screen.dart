@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/category_images.dart';
+import '../../core/local_notifications.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/app_bottom_nav.dart';
 import '../activities/activities_provider.dart';
@@ -10,13 +11,29 @@ import 'home_provider.dart';
 
 /// Maquette : Ecran3-Accueil.dc.html ("3 · Accueil personnalisé"), restylée
 /// sur la Direction C (style WhatsApp) validée sur le canvas de design.
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Même point d'entrée que les rappels RDV/médicament (Reminders) :
+    // demander la permission ici, au premier écran que tout le monde
+    // ouvre, pas seulement sur un écran annexe.
+    LocalNotifications.requestPermission();
+    LocalNotifications.scheduleDailyDigest();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final content = ref.watch(homeContentProvider);
     final nextActivity = ref.watch(nextActivityProvider);
+    final dailyDigest = ref.watch(dailyDigestProvider);
     final userName = ref.watch(currentUserNameProvider).value;
 
     return Scaffold(
@@ -54,6 +71,18 @@ class HomeScreen extends ConsumerWidget {
                         tooltip: 'Mon profil',
                       ),
                     ],
+                  ),
+                  // Le rituel quotidien : premier bloc actionnable de
+                  // l'écran, avant même la prochaine activité — c'est elle
+                  // qui donne une raison de revenir chaque jour (2026-12).
+                  Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: dailyDigest.when(
+                      loading: () => const SizedBox.shrink(),
+                      error: (_, _) => const SizedBox.shrink(),
+                      data: (digest) =>
+                          digest == null ? const SizedBox.shrink() : _DailyDigestCard(item: digest),
+                    ),
                   ),
                   // Ordre conseillé : bonjour → prochaine activité → quelques
                   // contenus → (Aide, toujours accessible depuis la barre).
@@ -98,6 +127,56 @@ class HomeScreen extends ConsumerWidget {
               ),
             ),
             const AppBottomNav(current: AppTab.home),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Ma radio du jour" — a single tap, prominently above everything else
+/// on Accueil, into whatever the content team recorded this morning
+/// (résumé d'actualité, message du gériatre ou de la coach, à tour de
+/// rôle). The one daily habit this app is actually betting on — see the
+/// "rituel quotidien" discussion, 2026-12.
+class _DailyDigestCard extends StatelessWidget {
+  const _DailyDigestCard({required this.item});
+  final ContentItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: () => context.push('/content/${item.id}'),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(18)),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+              child: const Icon(Icons.play_arrow, color: AppColors.primary, size: 26),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Ma radio du jour',
+                      style:
+                          TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18)),
+                  const SizedBox(height: 2),
+                  Text(item.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 14)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(item.length, style: const TextStyle(color: Colors.white, fontSize: 14)),
           ],
         ),
       ),

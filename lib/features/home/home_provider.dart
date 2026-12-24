@@ -91,3 +91,11 @@ final nextActivityProvider = FutureProvider<GroupActivity>((ref) async {
   final res = await ApiClient().get('/activities/next');
   return GroupActivity.fromJson(res);
 });
+
+/// GET /content/daily-digest/today — "Ma radio du jour". Null before
+/// anyone on the team has recorded today's (see ContentService.todayDigest
+/// on the API side) — the card is hidden rather than showing yesterday's.
+final dailyDigestProvider = FutureProvider<ContentItem?>((ref) async {
+  final res = await ApiClient().getOrNull('/content/daily-digest/today');
+  return res == null ? null : ContentItem.fromJson(res);
+});

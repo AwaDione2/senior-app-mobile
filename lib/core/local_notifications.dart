@@ -74,4 +74,36 @@ class LocalNotifications {
 
   static Future<void> cancel(String reminderId) =>
       _plugin.cancel(id: _notificationId(reminderId));
+
+  /// A fixed id, distinct from any reminder's hashed one — there's only
+  /// ever one daily-digest notification, rescheduling it (e.g. every time
+  /// Accueil opens) just replaces the same entry rather than stacking up.
+  static const _dailyDigestId = 999001;
+
+  /// Repeats every day at 8h — matches the "diffusion d'informations"
+  /// schedule from the concept doc and is the one daily habit cue this
+  /// app relies on (see the "rituel quotidien" discussion, 2026-12).
+  /// `matchDateTimeComponents: time` is what makes the OS replay this
+  /// itself every day, with no server or daily re-scheduling needed.
+  static Future<void> scheduleDailyDigest() async {
+    final now = tz.TZDateTime.now(tz.local);
+    var when = tz.TZDateTime(tz.local, now.year, now.month, now.day, 8);
+    if (when.isBefore(now)) when = when.add(const Duration(days: 1));
+    await _plugin.zonedSchedule(
+      id: _dailyDigestId,
+      title: 'Ma radio du jour',
+      body: 'Votre résumé du jour est prêt à écouter.',
+      scheduledDate: when,
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'daily_digest',
+          'Ma radio du jour',
+          channelDescription: 'Rappel quotidien pour écouter le résumé du jour',
+        ),
+        iOS: DarwinNotificationDetails(),
+      ),
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      matchDateTimeComponents: DateTimeComponents.time,
+    );
+  }
 }
