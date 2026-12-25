@@ -148,6 +148,12 @@ class _InfoCard extends StatelessWidget {
       (Icons.location_on_outlined, profile.locality),
       (Icons.map_outlined, profile.region),
       (Icons.public, profile.country),
+      // "Pas de préférence" n'apporte rien à afficher ici — seule une
+      // vraie réponse (Islam/Christianisme) vaut la peine d'être montrée.
+      (
+        Icons.self_improvement_outlined,
+        profile.spiritualPractice == 'Pas de préférence' ? null : profile.spiritualPractice,
+      ),
     ].where((r) => r.$2 != null && r.$2!.isNotEmpty).toList();
 
     if (rows.isEmpty) return const SizedBox.shrink();

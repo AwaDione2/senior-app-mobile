@@ -11,6 +11,7 @@ class ProfileView {
     required this.region,
     required this.locality,
     required this.profession,
+    required this.spiritualPractice,
     required this.interests,
     required this.topics,
   });
@@ -21,6 +22,7 @@ class ProfileView {
   final String? region;
   final String? locality;
   final String? profession;
+  final String? spiritualPractice;
   final List<String> interests;
   final List<String> topics;
 
@@ -40,6 +42,7 @@ class ProfileView {
         region: json['region'] as String?,
         locality: json['locality'] as String?,
         profession: json['profession'] as String?,
+        spiritualPractice: json['spiritualPractice'] as String?,
         interests: (json['interests'] as List?)?.cast<String>() ?? const [],
         topics: (json['topics'] as List?)?.cast<String>() ?? const [],
       );

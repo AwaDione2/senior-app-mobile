@@ -49,6 +49,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
         title: created.type.label,
         body: created.label,
         scheduledAt: created.scheduledAt,
+        repeatDaily: created.repeatDaily,
       );
       ref.invalidate(remindersProvider);
     }
@@ -79,7 +80,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
               const SizedBox(height: 8),
               Text('Mes rappels', style: Theme.of(context).textTheme.headlineSmall),
               const SizedBox(height: 4),
-              Text('Rendez-vous médicaux et prises de médicaments.',
+              Text('Rendez-vous, médicaments, et vos habitudes du jour (eau, étirements).',
                   style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 20),
               Expanded(
@@ -129,12 +130,18 @@ class _ReminderTile extends StatelessWidget {
   IconData get _icon => switch (reminder.type) {
         ReminderType.rendezVous => Icons.event_outlined,
         ReminderType.medicament => Icons.medication_outlined,
+        ReminderType.hydratation => Icons.water_drop_outlined,
+        ReminderType.etirement => Icons.self_improvement,
         ReminderType.autre => Icons.notifications_outlined,
       };
 
   @override
   Widget build(BuildContext context) {
-    final fmt = DateFormat("EEEE d MMMM 'à' HH'h'mm", 'fr_FR');
+    // Un rappel quotidien n'a pas de "date" qui compte — seule l'heure
+    // se répète (voir LocalNotifications.schedule) — donc on ne montre
+    // que ça, pas un jour qui ne reviendra jamais tel quel.
+    final fmt = reminder.repeatDaily ? DateFormat("HH'h'mm", 'fr_FR') : DateFormat("EEEE d MMMM 'à' HH'h'mm", 'fr_FR');
+    final when = reminder.repeatDaily ? 'Tous les jours à ${fmt.format(reminder.scheduledAt)}' : fmt.format(reminder.scheduledAt);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -160,8 +167,7 @@ class _ReminderTile extends StatelessWidget {
                         .bodyMedium
                         ?.copyWith(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
-                Text(fmt.format(reminder.scheduledAt),
-                    style: Theme.of(context).textTheme.bodySmall),
+                Text(when, style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
           ),
@@ -187,8 +193,18 @@ class _AddReminderSheetState extends ConsumerState<_AddReminderSheet> {
   final _labelController = TextEditingController();
   DateTime _date = DateTime.now().add(const Duration(days: 1));
   TimeOfDay _time = const TimeOfDay(hour: 8, minute: 0);
+  bool _repeatDaily = false;
   bool _saving = false;
   String? _error;
+
+  void _setType(ReminderType t) {
+    setState(() {
+      _type = t;
+      // Eau/étirements n'ont de sens qu'en rappel quotidien — on
+      // présélectionne, sans empêcher l'utilisateur de décocher.
+      _repeatDaily = t.suggestsDaily;
+    });
+  }
 
   @override
   void dispose() {
@@ -216,11 +232,19 @@ class _AddReminderSheetState extends ConsumerState<_AddReminderSheet> {
       setState(() => _error = 'Décrivez le rappel (ex. "Prendre le traitement")');
       return;
     }
-    final scheduledAt =
-        DateTime(_date.year, _date.month, _date.day, _time.hour, _time.minute);
-    if (scheduledAt.isBefore(DateTime.now())) {
-      setState(() => _error = "Choisissez une date dans le futur");
-      return;
+    DateTime scheduledAt;
+    if (_repeatDaily) {
+      // Seule l'heure compte pour un rappel quotidien — on part
+      // d'aujourd'hui, et si cette heure est déjà passée, l'appareil
+      // commencera demain (voir LocalNotifications.schedule).
+      final now = DateTime.now();
+      scheduledAt = DateTime(now.year, now.month, now.day, _time.hour, _time.minute);
+    } else {
+      scheduledAt = DateTime(_date.year, _date.month, _date.day, _time.hour, _time.minute);
+      if (scheduledAt.isBefore(DateTime.now())) {
+        setState(() => _error = "Choisissez une date dans le futur");
+        return;
+      }
     }
     setState(() {
       _saving = true;
@@ -233,6 +257,7 @@ class _AddReminderSheetState extends ConsumerState<_AddReminderSheet> {
         type: _type,
         label: _labelController.text.trim(),
         scheduledAt: scheduledAt,
+        repeatDaily: _repeatDaily,
       );
       if (mounted) Navigator.of(context).pop(reminder);
     } catch (e) {
@@ -261,7 +286,7 @@ class _AddReminderSheetState extends ConsumerState<_AddReminderSheet> {
               return ChoiceChip(
                 label: Text(t.label),
                 selected: selected,
-                onSelected: (_) => setState(() => _type = t),
+                onSelected: (_) => _setType(t),
                 selectedColor: AppColors.tagBg,
                 labelStyle: TextStyle(
                   color: selected ? AppColors.primary : AppColors.ink,
@@ -279,17 +304,27 @@ class _AddReminderSheetState extends ConsumerState<_AddReminderSheet> {
               border: OutlineInputBorder(),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _repeatDaily,
+            onChanged: (v) => setState(() => _repeatDaily = v),
+            title: const Text('Se répète tous les jours à cette heure'),
+            activeTrackColor: AppColors.primary,
+          ),
+          const SizedBox(height: 4),
           Row(
             children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _pickDate,
-                  icon: const Icon(Icons.calendar_today_outlined, size: 18),
-                  label: Text(DateFormat('d MMM yyyy', 'fr_FR').format(_date)),
+              if (!_repeatDaily) ...[
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _pickDate,
+                    icon: const Icon(Icons.calendar_today_outlined, size: 18),
+                    label: Text(DateFormat('d MMM yyyy', 'fr_FR').format(_date)),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
+                const SizedBox(width: 10),
+              ],
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: _pickTime,

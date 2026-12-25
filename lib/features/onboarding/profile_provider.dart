@@ -15,6 +15,7 @@ class ProfileFormState {
     this.ageRange,
     this.education,
     this.profession,
+    this.spiritualPractice,
     this.countryOther = '',
     this.regionOther = '',
     this.educationOther = '',
@@ -29,6 +30,10 @@ class ProfileFormState {
   final String? ageRange;
   final String? education;
   final String? profession;
+  /// Optional and never required to finish onboarding — used only to
+  /// pick which spiritual reading (Coran ou Bible) a user sees in
+  /// "Comment bien passer sa journée", never to show both by default.
+  final String? spiritualPractice;
   // Free-text precision shown only when the field above is 'Autre' —
   // what's actually sent to the API in place of the literal "Autre"
   // (see effectiveCountry/effectiveEducation/effectiveProfession).
@@ -46,6 +51,7 @@ class ProfileFormState {
     String? ageRange,
     String? education,
     String? profession,
+    String? spiritualPractice,
     String? countryOther,
     String? regionOther,
     String? educationOther,
@@ -60,6 +66,7 @@ class ProfileFormState {
       ageRange: ageRange ?? this.ageRange,
       education: education ?? this.education,
       profession: profession ?? this.profession,
+      spiritualPractice: spiritualPractice ?? this.spiritualPractice,
       countryOther: countryOther ?? this.countryOther,
       regionOther: regionOther ?? this.regionOther,
       educationOther: educationOther ?? this.educationOther,
@@ -104,6 +111,7 @@ class ProfileFormController extends Notifier<ProfileFormState> {
   void setAgeRange(String v) => state = state.copyWith(ageRange: v);
   void setEducation(String v) => state = state.copyWith(education: v);
   void setProfession(String v) => state = state.copyWith(profession: v);
+  void setSpiritualPractice(String v) => state = state.copyWith(spiritualPractice: v);
   void setCountryOther(String v) => state = state.copyWith(countryOther: v);
   void setRegionOther(String v) => state = state.copyWith(regionOther: v);
   void setEducationOther(String v) => state = state.copyWith(educationOther: v);
@@ -124,6 +132,7 @@ class ProfileFormController extends Notifier<ProfileFormState> {
       'ageRange': s.ageRange,
       'education': s.effectiveEducation,
       'profession': s.effectiveProfession,
+      'spiritualPractice': s.spiritualPractice,
     });
   }
 }

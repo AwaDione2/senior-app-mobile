@@ -10,6 +10,10 @@ const _countries = ['Sénégal', "Côte d'Ivoire", 'France', 'Autre'];
 const _regions = ['Dakar', 'Thiès', 'Saint-Louis', 'Ziguinchor', 'Autre'];
 const _ageRanges = ['60–69', '70–79', '80–89', '90 ans et +'];
 const _educationLevels = ['Primaire', 'Secondaire', 'Supérieur', 'Autre'];
+// Optionnel, jamais requis — sert uniquement à choisir quelle lecture
+// spirituelle (Coran ou Bible) proposer dans "Comment bien passer sa
+// journée", jamais à montrer les deux par défaut (2026-12).
+const _spiritualPractices = ['Islam', 'Christianisme', 'Pas de préférence'];
 const _professions = [
   'Éducation',
   'Santé',
@@ -284,6 +288,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     onChanged: controller.setProfessionOther,
                   ),
                 ],
+                const SizedBox(height: 20),
+                Text(
+                  'Pratique spirituelle (facultatif)',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
+                ChipSelector(
+                  options: _spiritualPractices,
+                  selected: form.spiritualPractice,
+                  onSelected: controller.setSpiritualPractice,
+                ),
                 const SizedBox(height: 32),
                 ElevatedButton(
                   onPressed: form.isComplete ? _submit : null,

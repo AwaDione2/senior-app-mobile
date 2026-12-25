@@ -50,9 +50,17 @@ class LocalNotifications {
     required String title,
     required String body,
     required DateTime scheduledAt,
+    bool repeatDaily = false,
   }) async {
-    final when = tz.TZDateTime.from(scheduledAt, tz.local);
-    if (when.isBefore(tz.TZDateTime.now(tz.local))) return;
+    var when = tz.TZDateTime.from(scheduledAt, tz.local);
+    final now = tz.TZDateTime.now(tz.local);
+    if (when.isBefore(now)) {
+      // A one-off reminder in the past is just stale — skip it. A daily
+      // one only means its first occurrence already happened today;
+      // roll forward to tomorrow at the same time instead of dropping it.
+      if (!repeatDaily) return;
+      when = when.add(const Duration(days: 1));
+    }
     await _plugin.zonedSchedule(
       id: _notificationId(reminderId),
       title: title,
@@ -69,6 +77,7 @@ class LocalNotifications {
         iOS: DarwinNotificationDetails(),
       ),
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      matchDateTimeComponents: repeatDaily ? DateTimeComponents.time : null,
     );
   }
 
