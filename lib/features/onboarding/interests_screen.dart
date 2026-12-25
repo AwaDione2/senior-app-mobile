@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/api_client.dart';
+import '../../core/category_images.dart';
 import '../../core/chip_icons.dart';
 import '../../core/theme.dart';
 import '../../core/widgets/multi_chip_selector.dart';
@@ -124,6 +125,7 @@ class _InterestsScreenState extends ConsumerState<InterestsScreen> {
                     selected: selection.interests,
                     onToggle: controller.toggleInterest,
                     iconFor: chipIconFor,
+                    imageFor: categoryImageUrl,
                   ),
                   const SizedBox(height: 22),
                   Text(
