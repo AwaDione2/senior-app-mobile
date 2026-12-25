@@ -281,9 +281,14 @@ class _ContentCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                height: 120,
-                width: double.infinity,
+              // Les photos de catégorie sont carrées (1:1) — une hauteur
+              // fixe de 120px sur une carte pleine largeur ne gardait
+              // qu'une mince bande centrale du carré, coupant le sujet
+              // (visage, livre, journal). Un AspectRatio assorti au format
+              // source montre la photo en entier (retour direct, 2026-12 :
+              // "les images sont mal affichées").
+              AspectRatio(
+                aspectRatio: 1,
                 child: imageUrl == null
                     ? ColoredBox(
                         color: style.bg,
