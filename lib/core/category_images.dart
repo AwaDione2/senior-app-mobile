@@ -23,7 +23,7 @@ const Map<String, String> _categoryImagePaths = {
 /// cache keeps showing the old one until the app is fully restarted, since
 /// it never re-checks a URL it has already fetched (caught live, 2026-12:
 /// a Railway deploy with new photos didn't change what was on screen).
-const _version = 8;
+const _version = 9;
 
 /// Null for a tag with no photo yet — callers fall back to the old
 /// icon-circle treatment rather than showing a broken image.
