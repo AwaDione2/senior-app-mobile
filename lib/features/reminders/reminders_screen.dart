@@ -132,6 +132,8 @@ class _ReminderTile extends StatelessWidget {
         ReminderType.medicament => Icons.medication_outlined,
         ReminderType.hydratation => Icons.water_drop_outlined,
         ReminderType.etirement => Icons.self_improvement,
+        ReminderType.priere => Icons.volunteer_activism_outlined,
+        ReminderType.repas => Icons.restaurant_outlined,
         ReminderType.autre => Icons.notifications_outlined,
       };
 
@@ -196,14 +198,23 @@ class _AddReminderSheetState extends ConsumerState<_AddReminderSheet> {
   bool _repeatDaily = false;
   bool _saving = false;
   String? _error;
+  // Le dernier libellé qu'on a nous-même posé dans le champ, pour ne
+  // jamais écraser un texte que la personne a tapé à la main.
+  String _lastAutoLabel = '';
 
   void _setType(ReminderType t) {
     setState(() {
       _type = t;
-      // Eau/étirements n'ont de sens qu'en rappel quotidien — on
-      // présélectionne, sans empêcher l'utilisateur de décocher.
+      // Eau/étirements/prière/repas n'ont de sens qu'en rappel
+      // quotidien — on présélectionne, sans empêcher de décocher.
       _repeatDaily = t.suggestsDaily;
+      if (t.defaultLabel.isNotEmpty &&
+          (_labelController.text.isEmpty || _labelController.text == _lastAutoLabel)) {
+        _labelController.text = t.defaultLabel;
+        _lastAutoLabel = t.defaultLabel;
+      }
     });
+    if (t.suggestsDaily) _pickTime();
   }
 
   @override
@@ -295,6 +306,30 @@ class _AddReminderSheetState extends ConsumerState<_AddReminderSheet> {
               );
             }).toList(),
           ),
+          if (_type.whyItMatters != null) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.tagBg,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.info_outline, size: 18, color: AppColors.brandTeal),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(_type.whyItMatters!,
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodySmall
+                            ?.copyWith(color: AppColors.ink)),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           TextField(
             controller: _labelController,

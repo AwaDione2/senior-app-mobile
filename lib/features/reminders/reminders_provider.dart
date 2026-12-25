@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api_client.dart';
 import '../auth/auth_provider.dart';
 
-enum ReminderType { rendezVous, medicament, hydratation, etirement, autre }
+enum ReminderType { rendezVous, medicament, hydratation, etirement, priere, repas, autre }
 
 extension ReminderTypeX on ReminderType {
   String get apiValue => switch (this) {
@@ -11,6 +11,8 @@ extension ReminderTypeX on ReminderType {
         ReminderType.medicament => 'Medicament',
         ReminderType.hydratation => 'Hydratation',
         ReminderType.etirement => 'Etirement',
+        ReminderType.priere => 'Priere',
+        ReminderType.repas => 'Repas',
         ReminderType.autre => 'Autre',
       };
 
@@ -19,18 +21,53 @@ extension ReminderTypeX on ReminderType {
         ReminderType.medicament => 'Médicament',
         ReminderType.hydratation => 'Boire de l\'eau',
         ReminderType.etirement => 'Étirements',
+        ReminderType.priere => 'Prière',
+        ReminderType.repas => 'Repas équilibré',
         ReminderType.autre => 'Autre',
       };
 
-  /// Hydratation/Étirement default to "chaque jour" in the add sheet —
-  /// a one-off water reminder isn't really what anyone wants.
-  bool get suggestsDaily => this == ReminderType.hydratation || this == ReminderType.etirement;
+  /// Hydratation/Étirement/Prière/Repas default to "chaque jour" in the
+  /// add sheet — a one-off water or prayer reminder isn't really what
+  /// anyone wants. Also doubles as "this is a lifestyle preset" (has a
+  /// [defaultLabel] and a [whyItMatters] blurb), vs. RendezVous/Medicament/
+  /// Autre, which stay free-text and user-authored.
+  bool get suggestsDaily =>
+      this == ReminderType.hydratation ||
+      this == ReminderType.etirement ||
+      this == ReminderType.priere ||
+      this == ReminderType.repas;
+
+  /// Pre-fills the label when a lifestyle preset chip is tapped — empty
+  /// for the free-text types, which stay whatever the user types.
+  String get defaultLabel => switch (this) {
+        ReminderType.hydratation => 'Boire de l\'eau',
+        ReminderType.etirement => 'Faire quelques étirements',
+        ReminderType.priere => 'Prière / lecture spirituelle',
+        ReminderType.repas => 'Repas équilibré, moins de sucre et de sel',
+        _ => '',
+      };
+
+  /// One line on *why* this habit matters — shown under the type picker
+  /// when a lifestyle preset is selected, per direct feedback: rappeler
+  /// l'acte seul, pas de contenu approfondi, mais en dire l'utilité.
+  String? get whyItMatters => switch (this) {
+        ReminderType.hydratation =>
+          "Boire régulièrement aide à prévenir la fatigue et les baisses de tension, plus fréquentes avec l'âge.",
+        ReminderType.etirement =>
+          "Quelques étirements chaque jour entretiennent la souplesse et réduisent les douleurs articulaires.",
+        ReminderType.priere => 'Un moment de recueillement chaque jour, pour la sérénité de l\'esprit.',
+        ReminderType.repas =>
+          'Moins de sucre et de sel aide à préserver le cœur et la tension artérielle.',
+        _ => null,
+      };
 
   static ReminderType fromApi(String v) => switch (v) {
         'RendezVous' => ReminderType.rendezVous,
         'Medicament' => ReminderType.medicament,
         'Hydratation' => ReminderType.hydratation,
         'Etirement' => ReminderType.etirement,
+        'Priere' => ReminderType.priere,
+        'Repas' => ReminderType.repas,
         _ => ReminderType.autre,
       };
 }
