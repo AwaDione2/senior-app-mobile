@@ -113,7 +113,11 @@ class _NavItem extends StatelessWidget {
           margin: const EdgeInsets.symmetric(horizontal: 4),
           padding: const EdgeInsets.symmetric(vertical: 6),
           decoration: BoxDecoration(
-            color: isOn ? AppColors.surfaceMuted : Colors.transparent,
+            // Un fond teinté (pas juste un gris à peine différent du
+            // fond) pour que l'onglet actif se distingue vraiment au
+            // premier coup d'œil (revue UX, 2026-12 : "rendre l'onglet
+            // actif encore plus distinct").
+            color: isOn ? AppColors.tagBg : Colors.transparent,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Column(

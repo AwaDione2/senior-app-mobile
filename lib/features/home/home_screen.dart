@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/api_client.dart';
 import '../../core/category_images.dart';
 import '../../core/local_notifications.dart';
 import '../../core/theme.dart';
@@ -59,6 +60,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             const SizedBox(height: 2),
                             Text(userName ?? 'Bon retour parmi nous',
                                 style: Theme.of(context).textTheme.headlineSmall),
+                            const SizedBox(height: 4),
+                            // Petite touche de personnalisation demandée :
+                            // rend l'accueil plus chaleureux sans ajouter
+                            // d'information nouvelle (revue UX, 2026-12).
+                            Text('Voici ce qui vous attend aujourd\'hui.',
+                                style: Theme.of(context).textTheme.bodySmall),
                           ],
                         ),
                       ),
@@ -99,7 +106,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       padding: EdgeInsets.symmetric(vertical: 16),
                       child: Center(child: CircularProgressIndicator()),
                     ),
-                    error: (e, _) => Text('Activités indisponibles : $e'),
+                    // 404 = vraiment aucune activité à venir, pas une panne
+                    // — un message chaleureux, pas un message d'erreur brut
+                    // (revue UX, 2026-12 : "prévoir des états vides").
+                    error: (e, _) => e is ApiException && e.statusCode == 404
+                        ? const _EmptyStateCard(
+                            icon: Icons.event_available_outlined,
+                            message: 'Aucune activité prévue pour le moment.',
+                          )
+                        : Text('Activités indisponibles : $e'),
                     data: (activity) => _NextActivityCard(activity: activity),
                   ),
                   Padding(
@@ -116,12 +131,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       child: Center(child: CircularProgressIndicator()),
                     ),
                     error: (e, _) => Text('Contenu indisponible : $e'),
-                    data: (items) => Column(
-                      children: items
-                          .take(3)
-                          .map((item) => _ContentRow(item: item))
-                          .toList(),
-                    ),
+                    data: (items) => items.isEmpty
+                        ? const _EmptyStateCard(
+                            icon: Icons.menu_book_outlined,
+                            message: 'Aucun contenu disponible pour le moment.',
+                          )
+                        : Column(
+                            children: items
+                                .take(3)
+                                .map((item) => _ContentCard(item: item))
+                                .toList(),
+                          ),
                   ),
                 ],
               ),
@@ -184,6 +204,36 @@ class _DailyDigestCard extends StatelessWidget {
   }
 }
 
+/// Shared empty state for "pas d'activité"/"pas de contenu" — a calm
+/// message instead of a blank space or a raw error (revue UX, 2026-12 :
+/// "prévoir des états vides : aucune activité prévue, aucun contenu
+/// disponible, etc.").
+class _EmptyStateCard extends StatelessWidget {
+  const _EmptyStateCard({required this.icon, required this.message});
+  final IconData icon;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceMuted,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: AppColors.mutedText, size: 28),
+          const SizedBox(height: 8),
+          Text(message,
+              textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
+        ],
+      ),
+    );
+  }
+}
+
 class _FormatStyle {
   const _FormatStyle(this.bg, this.iconColor, this.icon);
   final Color bg;
@@ -204,66 +254,85 @@ _FormatStyle _styleFor(String format) {
   }
 }
 
-class _ContentRow extends StatelessWidget {
-  const _ContentRow({required this.item});
+/// Une vraie carte plutôt qu'une ligne de liste discrète : grande image,
+/// et un chevron qui montre que c'est ouvrable — la liste fine ne disait
+/// pas qu'on pouvait taper dessus (revue UX, 2026-12 : "cartes plus
+/// visuelles... une indication permettant de comprendre qu'on peut
+/// ouvrir le contenu").
+class _ContentCard extends StatelessWidget {
+  const _ContentCard({required this.item});
   final ContentItem item;
 
   @override
   Widget build(BuildContext context) {
     final style = _styleFor(item.format);
     final imageUrl = item.tags.isEmpty ? null : categoryImageUrl(item.tags.first);
-    return InkWell(
-      onTap: () => context.push('/content/${item.id}'),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: const BoxDecoration(
-          border: Border(bottom: BorderSide(color: AppColors.border)),
-        ),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: imageUrl == null
-                  ? Container(
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(color: style.bg, shape: BoxShape.circle),
-                      child: Icon(style.icon, color: style.iconColor, size: 24),
-                    )
-                  : Image.network(
-                      imageUrl,
-                      width: 60,
-                      height: 60,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Container(
-                        width: 60,
-                        height: 60,
-                        decoration: BoxDecoration(color: style.bg, shape: BoxShape.circle),
-                        child: Icon(style.icon, color: style.iconColor, size: 24),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => context.push('/content/${item.id}'),
+        child: Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: AppColors.surfaceMuted,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                height: 120,
+                width: double.infinity,
+                child: imageUrl == null
+                    ? ColoredBox(
+                        color: style.bg,
+                        child: Center(child: Icon(style.icon, color: style.iconColor, size: 36)),
+                      )
+                    : Image.network(
+                        imageUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => ColoredBox(
+                          color: style.bg,
+                          child: Center(child: Icon(style.icon, color: style.iconColor, size: 36)),
+                        ),
+                      ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(item.title,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(fontWeight: FontWeight.w700, fontSize: 16)),
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              Text(item.format,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(fontSize: 15, color: AppColors.primary)),
+                              const Text(' · ', style: TextStyle(color: AppColors.mutedText)),
+                              Text(item.length,
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 15)),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
-            ),
-            const SizedBox(width: 13),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(item.title,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyMedium
-                          ?.copyWith(fontWeight: FontWeight.w700, fontSize: 16)),
-                  const SizedBox(height: 2),
-                  // Étiquette de format pour tous les formats, y compris
-                  // Audio — le bouton ▶ créait une incohérence visuelle
-                  // entre les lignes (retiré sur retour direct, 2026-12).
-                  Text(item.format, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 18)),
-                ],
+                    const Icon(Icons.chevron_right, color: AppColors.mutedText),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 10),
-            Text(item.length, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 18)),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -350,7 +419,10 @@ class _NextActivityCardState extends ConsumerState<_NextActivityCard> {
     final activity = widget.activity;
     final joined = ref.watch(joinedActivitiesProvider).contains(activity.id);
     return Container(
-      padding: const EdgeInsets.all(16),
+      // Carte légèrement moins haute qu'avant (16→14 de marge, 12→10
+      // avant le bouton) — elle prenait trop de place à l'écran (revue
+      // UX, 2026-12).
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(16),
@@ -384,10 +456,26 @@ class _NextActivityCardState extends ConsumerState<_NextActivityCard> {
                             .textTheme
                             .bodyMedium
                             ?.copyWith(fontWeight: FontWeight.w700, fontSize: 16.5)),
-                    const SizedBox(height: 2),
-                    Text(
-                      activity.coach != null ? '${activity.when} · ${activity.coach}' : activity.when,
-                      style: Theme.of(context).textTheme.bodySmall,
+                    const SizedBox(height: 3),
+                    // Heure (et lieu, si un jour l'API en propose un) mis
+                    // en avant par une icône + un texte plus marqué que le
+                    // simple gris discret d'avant (revue UX, 2026-12).
+                    Row(
+                      children: [
+                        const Icon(Icons.schedule, size: 15, color: AppColors.mutedText),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            activity.coach != null
+                                ? '${activity.when} · ${activity.coach}'
+                                : activity.when,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(fontWeight: FontWeight.w600, color: AppColors.ink),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -395,13 +483,18 @@ class _NextActivityCardState extends ConsumerState<_NextActivityCard> {
               _StatusPill(activity: activity),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           SizedBox(
             width: double.infinity,
             child: joined
-                ? OutlinedButton(onPressed: _openThread, child: const Text('Voir la discussion'))
+                ? OutlinedButton(
+                    onPressed: _openThread,
+                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
+                    child: const Text('Voir la discussion'),
+                  )
                 : ElevatedButton(
                     onPressed: _joining ? null : _join,
+                    style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
                     child: _joining
                         ? const SizedBox(
                             height: 18,
