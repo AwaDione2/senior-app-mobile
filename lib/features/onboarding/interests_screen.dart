@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../core/api_client.dart';
 import '../../core/category_images.dart';
 import '../../core/chip_icons.dart';
+import '../../core/chip_subtitles.dart';
 import '../../core/theme.dart';
+import '../../core/widgets/interest_card_grid.dart';
 import '../../core/widgets/multi_chip_selector.dart';
 import '../auth/auth_provider.dart';
 import '../onboarding/profile_provider.dart';
@@ -120,12 +122,13 @@ class _InterestsScreenState extends ConsumerState<InterestsScreen> {
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   const SizedBox(height: 10),
-                  MultiChipSelector(
+                  InterestCardGrid(
                     options: catalog['interests']!,
                     selected: selection.interests,
                     onToggle: controller.toggleInterest,
                     iconFor: chipIconFor,
                     imageFor: categoryImageUrl,
+                    subtitleFor: chipSubtitleFor,
                   ),
                   const SizedBox(height: 22),
                   Text(
