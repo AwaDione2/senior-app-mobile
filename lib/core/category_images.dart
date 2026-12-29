@@ -23,7 +23,7 @@ const Map<String, String> _categoryImagePaths = {
 /// cache keeps showing the old one until the app is fully restarted, since
 /// it never re-checks a URL it has already fetched (caught live, 2026-12:
 /// a Railway deploy with new photos didn't change what was on screen).
-const _version = 12;
+const _version = 13;
 
 /// Null for a tag with no photo yet — callers fall back to the old
 /// icon-circle treatment rather than showing a broken image.
@@ -38,7 +38,10 @@ String? categoryImageUrl(String tag) {
 /// taller card (direct feedback, 2026-12: "les images avaient été coupées
 /// pour la page d'accueil, retrouve leur version originale pour cette
 /// page"). Covers a few onboarding-only options (Spiritualité, Bénévolat,
-/// Jeux de réflexion, Autre) that have no home content card at all.
+/// Jeux de réflexion, Autre) that have no home content card at all. Jardinage
+/// and Cuisine reuse the exact same source photo as _categoryImagePaths
+/// (their original, pre-crop, resent by the user) since that photo was never
+/// cropped for anything else.
 const Map<String, String> _categoryTileImagePaths = {
   'Lecture': '/images/categories/lecture-tile.jpg',
   'Voyage': '/images/categories/voyage-tile.jpg',
@@ -51,14 +54,10 @@ const Map<String, String> _categoryTileImagePaths = {
   'Santé': '/images/categories/sante-tile.jpg',
   'Informations': '/images/categories/informations-tile.jpg',
   'Autre': '/images/categories/autre-tile.jpg',
+  'Jardinage': '/images/categories/jardinage-tile.jpg',
+  'Cuisine': '/images/categories/cuisine-tile.jpg',
 };
 
-/// Null for Jardinage and Cuisine only — their originals (sent directly in
-/// chat, never downloaded to a file) were lost when the scratchpad was
-/// cleared between sessions, before a full-size copy could be saved under
-/// public/. They fall back to the icon tile until re-sent. See
-/// _categoryImagePaths above for the home-card equivalents, unaffected by
-/// this.
 String? categoryTileImageUrl(String tag) {
   final path = _categoryTileImagePaths[tag];
   return path == null ? null : '${apiUrl(path)}?v=$_version';
