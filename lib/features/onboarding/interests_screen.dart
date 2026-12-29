@@ -127,7 +127,7 @@ class _InterestsScreenState extends ConsumerState<InterestsScreen> {
                     selected: selection.interests,
                     onToggle: controller.toggleInterest,
                     iconFor: chipIconFor,
-                    imageFor: categoryImageUrl,
+                    imageFor: categoryTileImageUrl,
                     subtitleFor: chipSubtitleFor,
                   ),
                   const SizedBox(height: 22),
