@@ -37,11 +37,10 @@ String? categoryImageUrl(String tag) {
 /// content-card's ~2.8:1 strip, which looks badly cut off on the grid's much
 /// taller card (direct feedback, 2026-12: "les images avaient été coupées
 /// pour la page d'accueil, retrouve leur version originale pour cette
-/// page"). Covers a few onboarding-only options (Spiritualité, Bénévolat,
-/// Jeux de réflexion, Autre) that have no home content card at all. Jardinage
-/// and Cuisine reuse the exact same source photo as _categoryImagePaths
-/// (their original, pre-crop, resent by the user) since that photo was never
-/// cropped for anything else.
+/// page"). Covers a few onboarding-only options (Spiritualité, Autre) that
+/// have no home content card at all. Jardinage and Cuisine reuse the exact
+/// same source photo as _categoryImagePaths (their original, pre-crop,
+/// resent by the user) since that photo was never cropped for anything else.
 const Map<String, String> _categoryTileImagePaths = {
   'Lecture': '/images/categories/lecture-tile.jpg',
   'Voyage': '/images/categories/voyage-tile.jpg',
@@ -49,8 +48,6 @@ const Map<String, String> _categoryTileImagePaths = {
   'Sport': '/images/categories/sport-tile.jpg',
   'Art & peinture': '/images/categories/art-peinture-tile.jpg',
   'Spiritualité': '/images/categories/spiritualite-tile.jpg',
-  'Bénévolat': '/images/categories/benevolat-tile.jpg',
-  'Jeux de réflexion': '/images/categories/jeux-de-reflexion-tile.jpg',
   'Santé': '/images/categories/sante-tile.jpg',
   'Informations': '/images/categories/informations-tile.jpg',
   'Autre': '/images/categories/autre-tile.jpg',

@@ -22,10 +22,6 @@ String? chipSubtitleFor(String option) {
       return 'Actualité et savoir';
     case 'Spiritualité':
       return 'Foi et sérénité';
-    case 'Bénévolat':
-      return 'Partage et solidarité';
-    case 'Jeux de réflexion':
-      return 'Mémoire et stratégie';
     case 'Autre':
       return 'Un autre centre d\'intérêt';
     default:

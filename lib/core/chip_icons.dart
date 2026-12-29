@@ -20,10 +20,6 @@ IconData? chipIconFor(String option) {
       return Icons.self_improvement_outlined;
     case 'Voyage':
       return Icons.flight_outlined;
-    case 'Bénévolat':
-      return Icons.volunteer_activism_outlined;
-    case 'Jeux de réflexion':
-      return Icons.extension_outlined;
     case 'Santé':
       return Icons.health_and_safety_outlined;
     case 'Informations':

@@ -160,9 +160,8 @@ class _InterestCard extends StatelessWidget {
   }
 }
 
-/// Shown for an option with no photo yet (Spiritualité, Bénévolat, Jeux de
-/// réflexion, Autre) — same icon-on-tint treatment used elsewhere in the
-/// app rather than a broken image.
+/// Shown for an option with no photo yet (e.g. Autre) — same icon-on-tint
+/// treatment used elsewhere in the app rather than a broken image.
 class _FallbackTile extends StatelessWidget {
   const _FallbackTile({required this.icon});
   final IconData? icon;
