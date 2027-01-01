@@ -2,6 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:youtube_player_iframe/youtube_player_iframe.dart' hide PlayerState;
 
 import '../../core/api_client.dart' show apiUrl;
 import '../../core/theme.dart';
@@ -182,6 +183,7 @@ class _AudioBodyState extends State<_AudioBody> {
   bool _playing = false;
   Duration _position = Duration.zero;
   Duration _duration = Duration.zero;
+  YoutubePlayerController? _videoController;
 
   @override
   void initState() {
@@ -195,11 +197,21 @@ class _AudioBodyState extends State<_AudioBody> {
     _player.onDurationChanged.listen((d) {
       if (mounted) setState(() => _duration = d);
     });
+    final videoId =
+        widget.videoUrl == null ? null : YoutubePlayerController.convertUrlToId(widget.videoUrl!);
+    if (videoId != null) {
+      _videoController = YoutubePlayerController.fromVideoId(
+        videoId: videoId,
+        autoPlay: false,
+        params: const YoutubePlayerParams(showFullscreenButton: true),
+      );
+    }
   }
 
   @override
   void dispose() {
     _player.dispose();
+    _videoController?.close();
     super.dispose();
   }
 
@@ -221,7 +233,7 @@ class _AudioBodyState extends State<_AudioBody> {
   @override
   Widget build(BuildContext context) {
     final hasAudio = widget.url != null && widget.url!.isNotEmpty;
-    final hasVideo = widget.videoUrl != null && widget.videoUrl!.isNotEmpty;
+    final hasVideo = _videoController != null;
     if (!hasAudio && !hasVideo) {
       return Text('Ce contenu n\'est pas encore disponible.',
           style: Theme.of(context).textTheme.bodySmall);
@@ -275,18 +287,9 @@ class _AudioBodyState extends State<_AudioBody> {
             ),
           if (hasVideo) ...[
             if (hasAudio) const SizedBox(height: 14),
-            OutlinedButton.icon(
-              onPressed: () => context.push('/video', extra: {
-                'url': widget.videoUrl!,
-                'title': widget.title,
-              }),
-              icon: const Icon(Icons.play_circle_outline, size: 18),
-              label: const Text('Voir la vidéo'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                side: const BorderSide(color: AppColors.primary),
-                minimumSize: const Size(double.infinity, 44),
-              ),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: YoutubePlayer(controller: _videoController!, aspectRatio: 16 / 9),
             ),
           ],
         ],
